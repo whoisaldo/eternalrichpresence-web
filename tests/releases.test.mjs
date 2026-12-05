@@ -197,3 +197,14 @@ test('the checksum file is named as attached, with or without .txt', async () =>
     'https://github.com/sidebandstudio/Eternal-Rich-Presence/releases/download/v2.0.0/SHA256SUMS',
   );
 });
+
+test("today's beta, not flagged pre-release on GitHub, is still only an early test version", async () => {
+  const d = await load('beta-unflagged');
+  assert.equal(d.status, 'prerelease-only', 'its tag has a pre-release part');
+  assert.equal(d.stable, null);
+  assert.equal(d.download, null);
+  const [beta] = d.releases;
+  assert.equal(beta.prerelease, true);
+  assert.equal(fileKind(historyFile(beta, d)), 'archive');
+  assert.ok(setupSteps(beta, d), '/download and /setup link to its steps');
+});

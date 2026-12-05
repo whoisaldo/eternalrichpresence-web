@@ -116,7 +116,7 @@ function toAsset(chosen: GhAsset | undefined): ReleaseAsset | null {
   if (!chosen) return null;
   return {
     name: chosen.name,
-    url: chosen.browser_download_url,
+    url: href(chosen.browser_download_url),
     sizeBytes: chosen.size,
     sha256:
       typeof chosen.digest === 'string' && chosen.digest.startsWith('sha256:')
@@ -163,11 +163,13 @@ function normalize(r: GhRelease): Release {
     dateMonthYear: fmtMonthYear(iso),
     prerelease: r.prerelease === true || !isStableTag(r.tag_name),
     bodyHtml: renderMarkdown(r.body ?? ''),
-    htmlUrl: r.html_url,
+    htmlUrl: href(r.html_url),
     download: toAsset(assets.find((a) => a.name === APP_EXE)),
     archive: toAsset(assets.find((a) => /\.(zip|7z|rar)$/i.test(a.name))),
-    checksumsUrl:
-      assets.find((a) => CHECKSUMS_FILE.test(a.name))?.browser_download_url ?? null,
+    checksumsUrl: (() => {
+      const sums = assets.find((a) => CHECKSUMS_FILE.test(a.name));
+      return sums ? href(sums.browser_download_url) : null;
+    })(),
   };
 }
 
@@ -187,27 +189,74 @@ async function getJson(url: string): Promise<unknown> {
   return res.json();
 }
 
-const DOWNLOAD_HOSTS = new Set(['github.com', 'objects.githubusercontent.com']);
+/** The repository every release link must point into. */
+const REPO_SEGMENTS = ['sidebandstudio', 'Eternal-Rich-Presence'];
 
-/** An https URL on github.com (or GitHub's download host, for assets). */
-function isGitHubUrl(u: unknown, hosts: Set<string>): boolean {
-  if (typeof u !== 'string') return false;
+/**
+ * The decoded path segments of a link from the API, or null unless it is
+ * written as an absolute https://github.com/ URL with no credentials, port,
+ * query or fragment. (GitHub's API gives release pages and asset downloads
+ * only on github.com; the CDN host it redirects to never appears in it.)
+ */
+function githubPath(u: unknown): string[] | null {
+  if (typeof u !== 'string' || !u.startsWith('https://')) return null;
+  let url: URL;
   try {
-    const url = new URL(u);
-    return url.protocol === 'https:' && hosts.has(url.hostname);
+    url = new URL(u);
   } catch {
-    return false;
+    return null;
+  }
+  if (
+    url.protocol !== 'https:' ||
+    url.hostname !== 'github.com' ||
+    url.port ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash
+  ) {
+    return null;
+  }
+  try {
+    return url.pathname.split('/').slice(1).map(decodeURIComponent);
+  } catch {
+    return null;
   }
 }
 
-/** An asset with a name, an https GitHub download URL and a positive size. */
-function isAsset(a: unknown): a is GhAsset {
+const samePath = (a: string[] | null, b: string[]) =>
+  a !== null && a.length === b.length && a.every((x, i) => x === b[i]);
+
+/** https://github.com/sidebandstudio/Eternal-Rich-Presence/releases/tag/<tag> */
+function isReleasePage(u: unknown, tag: string): boolean {
+  return samePath(githubPath(u), [...REPO_SEGMENTS, 'releases', 'tag', tag]);
+}
+
+/** https://github.com/sidebandstudio/Eternal-Rich-Presence/releases/download/<tag>/<name> */
+function isAssetDownload(u: unknown, tag: string, name: string): boolean {
+  return samePath(githubPath(u), [...REPO_SEGMENTS, 'releases', 'download', tag, name]);
+}
+
+/** The serialised form of a validated link: what the pages render. */
+function href(u: string): string {
+  return new URL(u).href;
+}
+
+/**
+ * An asset with a name, a positive size and a download link for exactly this
+ * release and file. Drafts (which only a token with push access sees, and
+ * which the site drops) have "untagged-..." links, so their links aren't
+ * matched against the tag.
+ */
+function isAsset(a: unknown, tag: string, draft: boolean): a is GhAsset {
   if (!a || typeof a !== 'object') return false;
   const o = a as Partial<GhAsset>;
   return (
     typeof o.name === 'string' &&
     o.name.trim() !== '' &&
-    isGitHubUrl(o.browser_download_url, DOWNLOAD_HOSTS) &&
+    (draft
+      ? githubPath(o.browser_download_url) !== null
+      : isAssetDownload(o.browser_download_url, tag, o.name)) &&
     typeof o.size === 'number' &&
     Number.isInteger(o.size) &&
     o.size > 0 &&
@@ -215,21 +264,22 @@ function isAsset(a: unknown): a is GhAsset {
   );
 }
 
-/** A complete release record whose every asset is valid too. */
+/** A complete release record whose page link and every asset are valid too. */
 function isRelease(r: unknown): r is GhRelease {
   if (!r || typeof r !== 'object') return false;
   const o = r as Partial<GhRelease>;
+  if (typeof o.tag_name !== 'string' || o.tag_name.trim() === '') return false;
+  if (typeof o.draft !== 'boolean') return false;
+  const tag = o.tag_name;
+  const draft = o.draft;
   return (
-    typeof o.tag_name === 'string' &&
-    o.tag_name.trim() !== '' &&
-    isGitHubUrl(o.html_url, new Set(['github.com'])) &&
-    typeof o.draft === 'boolean' &&
+    (draft ? githubPath(o.html_url) !== null : isReleasePage(o.html_url, tag)) &&
     typeof o.prerelease === 'boolean' &&
     (o.body === undefined || o.body === null || typeof o.body === 'string') &&
     (o.name === undefined || o.name === null || typeof o.name === 'string') &&
     !Number.isNaN(new Date(o.published_at || o.created_at || '').getTime()) &&
     Array.isArray(o.assets) &&
-    o.assets.every(isAsset)
+    o.assets.every((a) => isAsset(a, tag, draft))
   );
 }
 

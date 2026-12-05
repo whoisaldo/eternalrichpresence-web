@@ -86,6 +86,33 @@ test('/releases never offers a substitute for the current exe', async () => {
   assert.equal(historyFile(ok.stable, ok).name, 'EternalRichPresence.exe');
 });
 
+for (const [name, what] of [
+  ['url-missing-slashes', 'an https: URL without //'],
+  ['url-github-homepage', 'the GitHub homepage as the exe URL'],
+  ['url-other-host', 'a download on another host'],
+  ['url-other-repo', 'a download from a different repository'],
+  ['url-tag-mismatch', "a download whose tag isn't its release's"],
+]) {
+  test(`${what} means error, never a link`, async () => {
+    const d = await load(name);
+    assert.equal(d.status, 'error');
+    assert.equal(d.download, null);
+    assert.equal(d.releases.length, 0);
+  });
+}
+
+test('rendered links are the parsed, serialised URLs; drafts are skipped', async () => {
+  const d = await load('stable');
+  assert.equal(d.status, 'stable', 'a draft with untagged links must not make the response an error');
+  assert.equal(d.releases.length, 2);
+  const base = 'https://github.com/sidebandstudio/Eternal-Rich-Presence/releases';
+  assert.equal(d.download.url, `${base}/download/v2.0.0/EternalRichPresence.exe`);
+  assert.equal(d.stable.htmlUrl, `${base}/tag/v2.0.0`);
+  assert.equal(d.stable.checksumsUrl, `${base}/download/v2.0.0/SHA256SUMS.txt`);
+  const rc = await load('rc-build-metadata');
+  assert.equal(rc.releases[0].htmlUrl, `${base}/tag/v2.1.0-rc.1+build.42`);
+});
+
 test('a 429 from GitHub is an error, not "no releases"', async () => {
   const realFetch = globalThis.fetch;
   globalThis.fetch = async () =>

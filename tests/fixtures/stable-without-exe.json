@@ -11,12 +11,12 @@
   "assets": [
    {
     "name": "ReleaseHelper.exe",
-    "browser_download_url": "https://github.com/sidebandstudio/Eternal-Rich-Presence/releases/download/x/ReleaseHelper.exe",
+    "browser_download_url": "https://github.com/sidebandstudio/Eternal-Rich-Presence/releases/download/v2.0.0/ReleaseHelper.exe",
     "size": 1000
    },
    {
     "name": "EternalRichPresence-2.0.0.zip",
-    "browser_download_url": "https://github.com/sidebandstudio/Eternal-Rich-Presence/releases/download/x/EternalRichPresence-2.0.0.zip",
+    "browser_download_url": "https://github.com/sidebandstudio/Eternal-Rich-Presence/releases/download/v2.0.0/EternalRichPresence-2.0.0.zip",
     "size": 1000
    }
   ]
@@ -33,7 +33,7 @@
   "assets": [
    {
     "name": "EternalRichPresence.v1.0.0.beta.rar",
-    "browser_download_url": "https://github.com/sidebandstudio/Eternal-Rich-Presence/releases/download/x/EternalRichPresence.v1.0.0.beta.rar",
+    "browser_download_url": "https://github.com/sidebandstudio/Eternal-Rich-Presence/releases/download/v1.0.0-beta/EternalRichPresence.v1.0.0.beta.rar",
     "size": 34200000
    }
   ]

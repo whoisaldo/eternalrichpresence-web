@@ -306,3 +306,6 @@ footer { border-top: 1px solid var(--line); padding: 40px 0; }
 .prose ul + h3 { margin-top: 32px; }
 /* Long paths and URLs in inline code wrap instead of widening the page on phones. */
 .inline-code { overflow-wrap: anywhere; }
+/* `.nav-links a` (muted) outranks `.btn-primary`, which left the nav Download
+   label at about 2:1 on its white button. */
+.nav-links a.btn-primary, .nav-links a.btn-primary:hover { color: var(--cta-ink); }

@@ -8,22 +8,31 @@ import { ROUTES } from '../lib/site';
     <div class="sec-head">
       <span class="eyebrow">Setup</span>
       <h2>Running in three steps.</h2>
-      <p>No installer and nothing to set up for Discord.</p>
+      <p>No installer, and nothing to set up in Discord.</p>
     </div>
     <div class="bento steps">
       <article class="card">
         <div class="card-visual" aria-hidden="true">
           <div class="v-file">
             <img src="/logo.svg" width="28" height="28" alt="" />
-            <div>EternalRichPresence.exe<small>Portable, no installer</small></div>
+            <div>EternalRichPresence<small>Windows 10 and 11</small></div>
             <Icon name="download-arrow" />
           </div>
         </div>
-        <div class="card-caption"><span class="pill">Step 1</span><h3>Download and run</h3></div>
-        <p class="card-body">
-          Run EternalRichPresence.exe. It comes with its own Discord application,
-          so it saves its settings and goes straight to the tray.
-        </p>
+        <div class="card-caption"><span class="pill">Step 1</span><h3>Download it</h3></div>
+        <p class="card-body">Click <a href={ROUTES.download}>Download</a> and save the app. It's free.</p>
+      </article>
+      <article class="card">
+        <div class="card-visual" aria-hidden="true">
+          <div class="v-tray">
+            <span class="ic"></span><span class="ic"></span>
+            <img src="/tray.png" width="24" height="24" alt="" />
+            <span class="sep"></span>
+            <span>9:41 PM</span>
+          </div>
+        </div>
+        <div class="card-caption"><span class="pill">Step 2</span><h3>Open it</h3></div>
+        <p class="card-body">Open it from your Downloads folder, and it waits in the tray by the clock.</p>
       </article>
       <article class="card">
         <div class="card-visual" aria-hidden="true">
@@ -32,26 +41,14 @@ import { ROUTES } from '../lib/site';
             <div class="bar"><div class="bar-track"><div class="bar-fill"></div></div></div>
           </div>
         </div>
-        <div class="card-caption"><span class="pill">Step 2</span><h3>Play something</h3></div>
-        <p class="card-body">
-          Start a track in Apple Music. Your Discord profile shows the cover, the
-          title and a progress bar while the Discord app is open.
-        </p>
-      </article>
-      <article class="card">
-        <div class="card-visual" aria-hidden="true">
-          <div class="v-fields">
-            <div class="v-field"><b>Spotify Client ID</b>••••••••••••3f9a</div>
-            <div class="v-field"><b>Redirect URI</b>http://127.0.0.1:8888/callback</div>
-          </div>
-        </div>
-        <div class="card-caption"><span class="pill">Step 3</span><h3>Add Spotify if you use it</h3></div>
-        <p class="card-body">
-          Optional. Create a Spotify developer app (Premium needed), then paste its
-          keys in Dev &gt; Open Setup from the tray menu.
-        </p>
+        <div class="card-caption"><span class="pill">Step 3</span><h3>Play a song</h3></div>
+        <p class="card-body">Play something in Apple Music or Spotify, and your Discord profile shows it.</p>
       </article>
     </div>
+    <p class="setup-note">
+      Apple Music works straight away. Spotify needs a one-time setup that takes
+      about five minutes: <a href={`${ROUTES.setup}#spotify`}>set up Spotify</a>.
+    </p>
     <div class="more-link">
       <a class="btn btn-secondary" href={ROUTES.setup}>
         Read the full setup guide <Icon name="arrow-right" />

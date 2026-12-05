@@ -6,24 +6,17 @@ import { LINKS } from '../lib/site';
 <div class="contrib">
   <div class="wrap contrib-in">
     <div>
-      <h3>Built in the open</h3>
-      <p>
-        Found a bug or have an idea? Open an issue or a pull request. The source
-        is on GitHub under GPL-3.0-or-later, so you can also fork it under that
-        license. The name and logo are reserved for this project.
-      </p>
+      <h3>Something not working?</h3>
+      <p>Tell us what happened, and we'll help.</p>
     </div>
     <div class="contrib-links">
-      <a class="btn btn-secondary btn-sm" href={LINKS.issues} target="_blank" rel="noopener">Report an issue</a>
-      <a class="btn btn-secondary btn-sm" href={LINKS.contributing} target="_blank" rel="noopener">Contributing guide</a>
+      <a class="btn btn-secondary btn-sm" href={LINKS.issues} target="_blank" rel="noopener">Report a problem</a>
+      <a class="btn btn-secondary btn-sm" href={`mailto:${LINKS.supportEmail}`}>Email us</a>
       {LINKS.discord && (
         <a class="btn btn-discord btn-sm" href={LINKS.discord} target="_blank" rel="noopener">
           <Icon name="discord" /> Join the Discord
         </a>
       )}
-      <a class="btn btn-secondary btn-sm" href={LINKS.github} target="_blank" rel="noopener">
-        <Icon name="github" /> Star on GitHub
-      </a>
     </div>
   </div>
 </div>

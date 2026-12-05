@@ -197,9 +197,6 @@ section { padding: clamp(80px, 9vw, 128px) 0 0; position: relative; }
 .v-file img { width: 28px; height: 28px; }
 .v-file small { display: block; color: var(--muted); font-size: 0.75rem; }
 .v-file svg { margin-left: auto; width: 18px; height: 18px; color: var(--green); }
-.v-fields { width: 100%; max-width: 280px; display: flex; flex-direction: column; gap: 8px; }
-.v-field { padding: 9px 12px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--border); font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
-.v-field b { display: block; font-family: var(--font); font-size: 0.75rem; font-weight: 600; color: var(--faint); margin-bottom: 2px; }
 
 /* Version badge and checksum (/releases and the home download line). */
 .rel-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -251,7 +248,8 @@ a.dlp-tile:hover { background: var(--raised); border-color: rgba(255, 255, 255, 
 /* Compact download line on the home page. */
 .dl-strip-sec { padding-top: clamp(40px, 5vw, 64px); }
 .dl-strip { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding: 14px 14px 14px 20px; }
-.dl-strip p { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; min-width: 0; color: var(--muted); font-size: 0.9375rem; }
+.dl-strip p { display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; min-width: 0; color: var(--muted); font-size: 0.9375rem; }
+.dl-strip b { color: var(--text); font-weight: 600; }
 
 /* Warning and info notes. */
 .callout { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--r-md); background: var(--raised); border: 1px solid var(--border); }
@@ -264,6 +262,9 @@ a.dlp-tile:hover { background: var(--raised); border-color: rgba(255, 255, 255, 
 /* Setup steps on the home page. */
 .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .steps .card-visual { min-height: 180px; }
+.setup-note { margin-top: 24px; max-width: 44em; color: var(--muted); font-size: 1rem; }
+.setup-note a { color: var(--text); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 0.18em; }
+.setup-note a:hover { color: var(--green); text-decoration-color: var(--green); }
 .more-link { margin-top: 28px; }
 
 /* Contributing strip and closing band. */

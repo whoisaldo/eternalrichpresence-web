@@ -1,8 +1,7 @@
 ---
 /**
  * Compact download line on the home page: the current version, or an honest
- * "not released yet" / "couldn't be loaded", and a link to /download, which
- * holds the full release card.
+ * "isn't out yet" / "couldn't check", and a link to /download.
  */
 import Icon from './Icon.astro';
 import { ROUTES } from '../lib/site';
@@ -21,22 +20,15 @@ const stable = data.stable;
       {
         stable ? (
           <p>
-            <span class="ver">{stable.tag}</span>
+            <b>Version {stable.tag.replace(/^v/i, '')}</b>
             <span>
-              Released <time datetime={stable.dateISO}>{stable.dateMonthYear}</time> ·
-              Windows 10 or later
+              <time datetime={stable.dateISO}>{stable.dateMonthYear}</time> · Windows 10 and 11
             </span>
           </p>
         ) : data.status === 'error' ? (
-          <p>
-            <span class="ver">Unavailable</span>
-            <span>Release details couldn't be loaded when this site was built.</span>
-          </p>
+          <p>Couldn't check for the newest version.</p>
         ) : (
-          <p>
-            <span class="ver">Not released yet</span>
-            <span>The first stable release isn't out yet.</span>
-          </p>
+          <p>Version 2.0 isn't out yet.</p>
         )
       }
       <a class="btn btn-secondary btn-sm" href={ROUTES.download}>

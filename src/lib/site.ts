@@ -22,7 +22,6 @@ export const LINKS = {
   github: REPO,
   githubReleases: `${REPO}/releases`,
   issues: `${REPO}/issues`,
-  contributing: `${REPO}/blob/main/CONTRIBUTING.md`,
   license: `${REPO}/blob/main/LICENSE`,
   trademark: `${REPO}/blob/main/TRADEMARK.md`,
   supportEmail: 'hello@sideband.studio',

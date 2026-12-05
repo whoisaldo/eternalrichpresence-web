@@ -14,7 +14,8 @@ const dl = stable?.download ?? null;
 const newestPre = data.status === 'prerelease-only' ? data.releases[0] : null;
 const fileName = dl?.name ?? 'EternalRichPresence.exe';
 const ext = fileName.includes('.') ? fileName.slice(fileName.lastIndexOf('.')) : '.exe';
-const size = dl?.sizeBytes ? formatSize(dl.sizeBytes) : '';
+// Non-breaking space so "32.6 MB" never splits across lines.
+const size = dl?.sizeBytes ? formatSize(dl.sizeBytes).replace(' ', '\u00a0') : '';
 const version = stable?.tag.replace(/^v/i, '') ?? '';
 
 const description =

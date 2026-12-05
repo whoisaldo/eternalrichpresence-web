@@ -31,9 +31,11 @@ const description =
             <div class="callout warn-box changelog-notice">
               <Icon name="warn" />
               <p>
-                Version 2.0 isn't out yet. The version below is an early test
-                version. It works differently from what this site describes, so
-                the <a href={ROUTES.setup}>setup guide</a> doesn't apply to it.
+                Version 2.0 isn't out yet.{' '}
+                {data.releases.length === 1
+                  ? 'The version below is an early test version.'
+                  : 'The versions below are early test versions.'}{' '}
+                The <a href={ROUTES.setup}>setup guide</a> on this site is for 2.0.
               </p>
             </div>
           )
@@ -133,7 +135,7 @@ const description =
                 <p class="notes cl-notes">
                   {data.status === 'error'
                     ? "Couldn't check the newest version when this page was made, so the list is empty here."
-                    : 'No release has been published yet. When one is, the next build of this site lists it here with its notes and checksum.'}
+                    : 'No release has been published yet. When one is, the next build of this site lists it here with its notes.'}
                 </p>
                 <div class="cl-meta">
                   <a class="btn btn-secondary btn-sm" href={LINKS.githubReleases} target="_blank" rel="noopener">

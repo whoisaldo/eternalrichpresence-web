@@ -31,8 +31,6 @@ export const LINKS = {
    * set a non-expiring invite here and the Discord links reappear.
    */
   discord: null as string | null,
-  /** Only the setup page's old Discord steps use this; removed with them. */
-  discordDevPortal: 'https://discord.com/developers/applications',
   spotifyDashboard: 'https://developer.spotify.com/dashboard',
   releasesApi:
     'https://api.github.com/repos/sidebandstudio/Eternal-Rich-Presence/releases',

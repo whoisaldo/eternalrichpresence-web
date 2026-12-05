@@ -244,7 +244,7 @@ footer { border-top: 1px solid var(--line); padding: 40px 0; }
 .guide { margin-top: 40px; display: flex; flex-direction: column; gap: 18px; }
 .guide-step { display: grid; grid-template-columns: 44px 1fr; gap: 18px; align-items: start; background: var(--glass-soft); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--line2); border-radius: var(--r-lg); padding: 22px 24px; box-shadow: var(--spec); }
 .guide-step .gn { font-family: var(--mono); font-size: 15px; font-weight: 500; color: var(--cta-ink); background: var(--accent); width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; box-shadow: var(--spec); }
-.guide-step h3 { font-family: var(--display); font-weight: 500; font-size: 18px; margin-bottom: 6px; }
+.guide-step h2 { font-family: var(--display); font-weight: 500; font-size: 18px; margin-bottom: 6px; }
 .guide-step p { color: var(--muted); font-size: 14.5px; line-height: 1.6; }
 .guide-step p + p { margin-top: 10px; }
 .guide-step a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
@@ -299,3 +299,8 @@ footer { border-top: 1px solid var(--line); padding: 40px 0; }
 .foot-legal { flex-basis: 100%; font-size: 12.5px; line-height: 1.6; max-width: 60em; }
 .foot-legal a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
 .foot-links { flex-wrap: wrap; }
+
+/* /setup additions. */
+.step-optional { color: var(--muted); font-weight: 400; }
+.prose-callout { max-width: 44em; margin: 0 0 24px; }
+.prose ul + h3 { margin-top: 32px; }

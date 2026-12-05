@@ -90,6 +90,10 @@ const description =
                       </a>
                     </div>
 
+                    {r === data.stable && data.status === 'no-download' && (
+                      <p class="notes cl-notes">The download for this version isn't ready yet. Check back soon.</p>
+                    )}
+
                     {archiveSteps && (
                       <div class="archive-steps">
                         <p><strong>How to set up this early test version</strong></p>

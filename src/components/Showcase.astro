@@ -1,0 +1,41 @@
+---
+/**
+ * "See it on Discord." Short product video under the hero panel. Rendered
+ * only when public/media/showcase.mp4 exists at build time, so the site is
+ * complete without it. Plays muted, looped and inline; with reduced motion
+ * (or without JS) only the poster shows.
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+const hasVideo = existsSync(join(process.cwd(), 'public', 'media', 'showcase.mp4'));
+---
+
+{
+  hasVideo && (
+    <section class="showcase" aria-labelledby="showcase-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="showcase-title">See it on Discord.</h2>
+        </div>
+        <video
+          class="showcase-video"
+          src="/media/showcase.mp4"
+          poster="/media/showcase-poster.png"
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          aria-label="A short video of EternalRichPresence showing a song on a Discord profile"
+        />
+      </div>
+    </section>
+  )
+}
+
+<script>
+  const video = document.querySelector<HTMLVideoElement>('.showcase-video');
+  if (video && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    video.play().catch(() => {});
+  }
+</script>

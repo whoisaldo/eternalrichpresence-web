@@ -245,6 +245,10 @@ a.dlp-tile:hover { background: var(--raised); border-color: rgba(255, 255, 255, 
 .dlp-hash { font-family: var(--mono); font-size: 0.75rem; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
 .dlp-hash span { color: var(--muted); margin-right: 6px; }
 
+/* Product video under the hero panel (only when the file exists). */
+.showcase { padding-top: clamp(64px, 7vw, 96px); }
+.showcase-video { display: block; width: 100%; height: auto; margin-top: 32px; border-radius: var(--r-lg); border: 1px solid var(--border); background: var(--surface); }
+
 /* Compact download line on the home page. */
 .dl-strip-sec { padding-top: clamp(40px, 5vw, 64px); }
 .dl-strip { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding: 14px 14px 14px 20px; }

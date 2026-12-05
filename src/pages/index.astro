@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
 import DownloadStrip from '../components/DownloadStrip.astro';
+import Showcase from '../components/Showcase.astro';
 import Features from '../components/Features.astro';
 import Setup from '../components/Setup.astro';
 import Contributing from '../components/Contributing.astro';
@@ -21,6 +22,7 @@ const [tracks, releases, stars] = await Promise.all([getChartTracks(), getReleas
   <Nav active="home" />
   <main id="main">
     <Hero tracks={tracks} />
+    <Showcase />
     <DownloadStrip data={releases} />
     <Features track={tracks[1] ?? tracks[0]} />
     <Setup />

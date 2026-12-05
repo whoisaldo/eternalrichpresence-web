@@ -3,12 +3,14 @@
  *
  *   brand/logo.svg        full mark: square viewBox, includes its own tile
  *   brand/logo-small.svg  simplified mark for 32 px and below
+ *   brand/tray.png        the app's 64 px tray icon, shown in a feature card
  *
  * Outputs (committed, so `astro build` never runs this script):
  *
  *   public/logo.svg              copy of brand/logo.svg (the nav mark)
  *   public/favicon.svg           copy of brand/logo-small.svg (tab icon)
  *   public/favicon.ico           16, 32, 48 from logo-small
+ *   public/tray.png              copy of brand/tray.png (the app's tray icon)
  *   public/apple-touch-icon.png  180x180
  *   public/icon-192.png          192x192  web manifest
  *   public/icon-512.png          512x512  web manifest
@@ -142,6 +144,8 @@ async function main() {
   console.log('wrote public/logo.svg (copy of brand/logo.svg)');
   copyFileSync(LOGO_SMALL, join(PUBLIC, 'favicon.svg'));
   console.log('wrote public/favicon.svg (copy of brand/logo-small.svg)');
+  copyFileSync(join(BRAND, 'tray.png'), join(PUBLIC, 'tray.png'));
+  console.log('wrote public/tray.png (copy of brand/tray.png)');
 
   write(
     'favicon.ico',

@@ -1,46 +1,59 @@
 ---
 import Icon from './Icon.astro';
 import { ROUTES } from '../lib/site';
-
-const STEPS = [
-  {
-    n: '01',
-    title: 'Download and run',
-    body: 'Run EternalRichPresence.exe. It comes with its own Discord application, so it saves its settings and goes straight to the tray.',
-  },
-  {
-    n: '02',
-    title: 'Play something',
-    body: 'Start a track in Apple Music. Your Discord profile shows the cover, the title and a progress bar while the Discord app is open.',
-  },
-  {
-    n: '03',
-    title: 'Add Spotify if you use it',
-    body: 'Optional. Create a Spotify developer app (Premium needed), then paste its keys in Dev > Open Setup from the tray menu.',
-  },
-];
 ---
 
-<section id="setup" style="padding-top:0;">
+<section id="setup">
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Setup</span>
       <h2>Running in three steps.</h2>
       <p>No installer and nothing to set up for Discord.</p>
     </div>
-    <div class="steps">
-      {
-        STEPS.map((s) => (
-          <div class="step">
-            <span class="n">{s.n}</span>
-            <h3>{s.title}</h3>
-            <p>{s.body}</p>
+    <div class="bento steps">
+      <article class="card">
+        <div class="card-visual" aria-hidden="true">
+          <div class="v-file">
+            <img src="/logo.svg" width="28" height="28" alt="" />
+            <div>EternalRichPresence.exe<small>Portable, no installer</small></div>
+            <Icon name="download-arrow" />
           </div>
-        ))
-      }
+        </div>
+        <div class="card-caption"><span class="pill">Step 1</span><h3>Download and run</h3></div>
+        <p class="card-body">
+          Run EternalRichPresence.exe. It comes with its own Discord application,
+          so it saves its settings and goes straight to the tray.
+        </p>
+      </article>
+      <article class="card">
+        <div class="card-visual" aria-hidden="true">
+          <div class="v-join">
+            <div class="presence-head"><span class="live"></span><span>Listening to <b>your song</b></span></div>
+            <div class="bar"><div class="bar-track"><div class="bar-fill"></div></div></div>
+          </div>
+        </div>
+        <div class="card-caption"><span class="pill">Step 2</span><h3>Play something</h3></div>
+        <p class="card-body">
+          Start a track in Apple Music. Your Discord profile shows the cover, the
+          title and a progress bar while the Discord app is open.
+        </p>
+      </article>
+      <article class="card">
+        <div class="card-visual" aria-hidden="true">
+          <div class="v-fields">
+            <div class="v-field"><b>Spotify Client ID</b>••••••••••••3f9a</div>
+            <div class="v-field"><b>Redirect URI</b>http://127.0.0.1:8888/callback</div>
+          </div>
+        </div>
+        <div class="card-caption"><span class="pill">Step 3</span><h3>Add Spotify if you use it</h3></div>
+        <p class="card-body">
+          Optional. Create a Spotify developer app (Premium needed), then paste its
+          keys in Dev &gt; Open Setup from the tray menu.
+        </p>
+      </article>
     </div>
-    <div style="margin-top:32px;">
-      <a class="btn" href={ROUTES.setup}>
+    <div class="more-link">
+      <a class="btn btn-secondary" href={ROUTES.setup}>
         Read the full setup guide <Icon name="arrow-right" />
       </a>
     </div>

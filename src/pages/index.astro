@@ -21,7 +21,7 @@ const [tracks, releases] = await Promise.all([getChartTracks(), getReleases()]);
   <main id="main">
     <Hero tracks={tracks} downloadHref="#releases" />
     <Releases data={releases} />
-    <Features />
+    <Features track={tracks[1] ?? tracks[0]} />
     <Setup />
     <Contributing />
 
@@ -34,10 +34,10 @@ const [tracks, releases] = await Promise.all([getChartTracks(), getReleases()]);
           quit it.
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="#releases">
-            <Icon name="download" /> Download for Windows
+          <a class="btn btn-primary btn-lg" href="#releases">
+            <Icon name="download-arrow" /> Download for Windows
           </a>
-          <a class="btn" href={LINKS.github} target="_blank" rel="noopener">
+          <a class="btn btn-secondary btn-lg" href={LINKS.github} target="_blank" rel="noopener">
             <Icon name="github" /> Star on GitHub
           </a>
         </div>

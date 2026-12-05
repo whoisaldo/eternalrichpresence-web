@@ -17,7 +17,7 @@ runtime, deploys anywhere (target: Vercel).
 
 ## Build-time data (no client-side fetches → no CORS)
 
-Both data sources are fetched in Astro frontmatter at **build time**:
+These data sources are fetched in Astro frontmatter at **build time**:
 
 - **Apple Music chart** — the hero card's rotation set comes from the
   [Apple "Most Played" RSS feed](https://rss.marketingtools.apple.com/api/v2/us/music/most-played/25/songs.json).
@@ -30,6 +30,10 @@ Both data sources are fetched in Astro frontmatter at **build time**:
   `v1.0.0-beta`, never is. The pages have four states: a stable release,
   pre-releases only, no releases, and "GitHub didn't answer" (network error or
   rate limit). See `src/lib/github.ts`.
+- **GitHub star count** — `stargazers_count` from the
+  [repository API](https://api.github.com/repos/sidebandstudio/Eternal-Rich-Presence),
+  once per build, shown after the nav's GitHub link and on the GitHub buttons.
+  When the request fails, the links render without a count.
 
 The site only changes when it is rebuilt, so a new GitHub release appears after
 the next Vercel deploy.

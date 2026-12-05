@@ -216,6 +216,8 @@ test("the beta's steps promise a result only on a PC without iTunes", async () =
   assert.match(steps[0], /Version 2\.0 fixes this/);
   const text = steps.join(' ');
   assert.match(text, /play a song in the Apple Music app/);
+  assert.match(text, /Close other media players/, 'it shows whatever Windows calls current');
+  assert.match(text, /should show the song/, 'no promise the beta cannot keep');
   assert.doesNotMatch(text, /play it in iTunes/, 'reading iTunes is unreliable in the beta');
   assert.doesNotMatch(text, /Apple Music or iTunes/, 'the beta never checks both');
 });

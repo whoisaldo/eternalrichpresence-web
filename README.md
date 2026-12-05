@@ -26,10 +26,14 @@ These data sources are fetched in Astro frontmatter at **build time**:
 - **GitHub Releases** — version, notes, download asset, and the SHA-256 checksum
   are read from the [Releases API](https://api.github.com/repos/sidebandstudio/Eternal-Rich-Presence/releases),
   once per build. Only a stable release is offered as the download: a release
-  flagged as a pre-release on GitHub, or tagged with a SemVer suffix such as
-  `v1.0.0-beta`, never is. The pages have four states: a stable release,
-  pre-releases only, no releases, and "GitHub didn't answer" (network error or
-  rate limit). See `src/lib/github.ts`.
+  flagged as a pre-release on GitHub, or whose tag isn't plain SemVer (such as
+  `v1.0.0-beta` or `v2.1.0-rc.1+build.42`), never is, and the download is only
+  an asset named exactly `EternalRichPresence.exe` with a link to this
+  repository's release. The pages have five states: a stable release, a stable
+  release without the exe, pre-releases only, no releases, and "couldn't check
+  the newest version" (network error, rate limit, or any malformed record or
+  link). See `src/lib/github.ts`; `npm test` checks them against saved
+  responses in `tests/fixtures/`.
 - **GitHub star count** — `stargazers_count` from the
   [repository API](https://api.github.com/repos/sidebandstudio/Eternal-Rich-Presence),
   once per build, shown after the nav's GitHub link and on the GitHub buttons.

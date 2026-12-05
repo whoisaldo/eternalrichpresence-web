@@ -99,17 +99,17 @@ const description =
               <article class="changelog-item">
                 <div class="rel-top">
                   <div class="tag-row">
-                    <span class="ver">{data.status === 'error' ? 'Unavailable' : 'Not released yet'}</span>
+                    <span class="ver">{data.status === 'error' ? "Couldn't check" : 'Not released yet'}</span>
                   </div>
                 </div>
                 <p class="notes cl-notes">
                   {data.status === 'error'
-                    ? "GitHub didn't answer when this page was built, so the list is empty here. The releases are still on GitHub."
+                    ? "Couldn't check the newest version when this page was made, so the list is empty here."
                     : 'No release has been published yet. When one is, the next build of this site lists it here with its notes and checksum.'}
                 </p>
                 <div class="cl-meta">
                   <a class="btn btn-secondary btn-sm" href={LINKS.githubReleases} target="_blank" rel="noopener">
-                    <Icon name="github" /> Releases on GitHub
+                    <Icon name="github" /> {data.status === 'error' ? 'Check releases on GitHub' : 'Releases on GitHub'}
                   </a>
                 </div>
               </article>

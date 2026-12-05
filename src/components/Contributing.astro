@@ -16,9 +16,11 @@ import { LINKS } from '../lib/site';
     <div class="contrib-links">
       <a class="btn" href={LINKS.issues} target="_blank" rel="noopener">Report an issue</a>
       <a class="btn" href={LINKS.contributing} target="_blank" rel="noopener">Contributing guide</a>
-      <a class="btn" href={LINKS.discord} target="_blank" rel="noopener">
-        <Icon name="discord" /> Join the Discord
-      </a>
+      {LINKS.discord && (
+        <a class="btn" href={LINKS.discord} target="_blank" rel="noopener">
+          <Icon name="discord" /> Join the Discord
+        </a>
+      )}
       <a class="btn" href={LINKS.github} target="_blank" rel="noopener">
         <Icon name="github" /> Star on GitHub
       </a>

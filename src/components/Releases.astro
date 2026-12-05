@@ -16,7 +16,7 @@ interface Props {
 const { data } = Astro.props;
 const latest = data.latest;
 const dl = latest?.download ?? null;
-const releasesPage = `${LINKS.github}/releases`;
+const releasesPage = LINKS.githubReleases;
 ---
 
 <section id="releases">

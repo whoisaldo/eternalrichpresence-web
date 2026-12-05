@@ -16,17 +16,28 @@ export const SITE = {
   ogImage: '/og.png',
 } as const;
 
+const REPO = 'https://github.com/sidebandstudio/Eternal-Rich-Presence';
+
 export const LINKS = {
-  github: 'https://github.com/whoisaldo/Eternal-Rich-Presence',
-  issues: 'https://github.com/whoisaldo/Eternal-Rich-Presence/issues',
-  /** Contributing guide points at the repo for now. */
-  contributing: 'https://github.com/whoisaldo/Eternal-Rich-Presence',
-  discord: 'https://discord.gg/meuQXb8vZ3',
+  github: REPO,
+  githubReleases: `${REPO}/releases`,
+  issues: `${REPO}/issues`,
+  contributing: `${REPO}/blob/main/CONTRIBUTING.md`,
+  license: `${REPO}/blob/main/LICENSE`,
+  trademark: `${REPO}/blob/main/TRADEMARK.md`,
+  supportEmail: 'hello@sideband.studio',
+  /**
+   * Community Discord invite. The old one (discord.gg/meuQXb8vZ3) has expired;
+   * set a non-expiring invite here and the Discord links reappear.
+   */
+  discord: null as string | null,
+  /** Only the setup page's old Discord steps use this; removed with them. */
   discordDevPortal: 'https://discord.com/developers/applications',
+  spotifyDashboard: 'https://developer.spotify.com/dashboard',
   releasesApi:
-    'https://api.github.com/repos/whoisaldo/Eternal-Rich-Presence/releases',
+    'https://api.github.com/repos/sidebandstudio/Eternal-Rich-Presence/releases',
   appleChart:
-    'https://rss.applemarketingtools.com/api/v2/us/music/most-played/25/songs.json',
+    'https://rss.marketingtools.apple.com/api/v2/us/music/most-played/25/songs.json',
 } as const;
 
 /** Internal routes. */

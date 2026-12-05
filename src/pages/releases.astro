@@ -7,7 +7,7 @@ import { LINKS, ROUTES } from '../lib/site';
 import { getReleases, formatSize } from '../lib/github';
 
 const data = await getReleases();
-const releasesPage = `${LINKS.github}/releases`;
+const releasesPage = LINKS.githubReleases;
 const description =
   'Every build of EternalRichPresence, newest first — version, release notes, download, and SHA-256, pulled live from GitHub Releases.';
 ---

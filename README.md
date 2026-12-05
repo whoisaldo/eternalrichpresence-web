@@ -1,6 +1,6 @@
 # EternalRichPresence — website
 
-Marketing site for [EternalRichPresence](https://github.com/whoisaldo/Eternal-Rich-Presence),
+Marketing site for [EternalRichPresence](https://github.com/sidebandstudio/Eternal-Rich-Presence),
 the Discord Rich Presence bridge for Apple Music + Spotify.
 
 Built with [Astro](https://astro.build) as a fully static site (SSG) — no server
@@ -18,11 +18,11 @@ runtime, deploys anywhere (target: Vercel).
 Both data sources are fetched in Astro frontmatter at **build time**:
 
 - **Apple Music chart** — the hero card's rotation set comes from the
-  [Apple "Most Played" RSS feed](https://rss.applemarketingtools.com/api/v2/us/music/most-played/25/songs.json).
+  [Apple "Most Played" RSS feed](https://rss.marketingtools.apple.com/api/v2/us/music/most-played/25/songs.json).
   The client only cycles the embedded set visually (no audio). Falls back to a
   hardcoded set if the fetch fails. See `src/lib/apple.ts`.
 - **GitHub Releases** — version, notes, download asset, and the SHA-256 checksum
-  are read from the [Releases API](https://api.github.com/repos/whoisaldo/Eternal-Rich-Presence/releases).
+  are read from the [Releases API](https://api.github.com/repos/sidebandstudio/Eternal-Rich-Presence/releases).
   Nothing is hardcoded; if there are no releases yet it shows a "coming soon"
   state. See `src/lib/github.ts`.
 

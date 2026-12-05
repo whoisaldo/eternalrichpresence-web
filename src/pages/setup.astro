@@ -266,12 +266,13 @@ const FLAGS = `EternalRichPresence [option | eternalrp:// link]
             <strong>Join</strong> on your status. If they've set up Spotify in the
             app, have Spotify Premium, Spotify is active on one of their devices
             and Spotify finds the song, it starts once on their Spotify, near where
-            you were. If their Spotify is open but idle, the app asks them to play
-            any song in Spotify and click Join again. If Spotify's servers are
-            having trouble, it asks them to try again in a moment. In every other
-            case (no Spotify set up, no Premium, or the song isn't found) an Apple
-            Music search for the song opens in their browser, to play it
-            themselves. Nothing keeps the two of you in step afterwards.
+            you were. If Spotify has a problem starting the song, the app asks
+            them to try again; when their Spotify is idle, it asks them to play
+            any song in Spotify first, then click Join again. If the song can't be
+            found, Spotify can't be searched, or they have no Spotify set up or no
+            Premium, an Apple Music search for the song opens in their browser
+            instead, to play it themselves. Nothing keeps the two of you in step
+            afterwards.
           </li>
           <li>
             <strong>Take a break.</strong> <strong>Pause</strong> in the tray menu

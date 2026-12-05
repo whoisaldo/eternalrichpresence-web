@@ -342,6 +342,14 @@ const FLAGS = `EternalRichPresence [option | eternalrp:// link]
                 </>
               )
             }
+            {
+              dl && !dl.sha256 && stable?.checksumsUrl && (
+                <p>
+                  For the current release, {stable.tag}, compare it with its{' '}
+                  <a href={stable.checksumsUrl}>{stable.checksumsName}</a>.
+                </p>
+              )
+            }
 
             <h3>Where things are</h3>
             <ul>

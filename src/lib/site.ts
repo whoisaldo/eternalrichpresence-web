@@ -44,6 +44,6 @@ export const ROUTES = {
   download: '/download',
   releases: '/releases',
   setup: '/setup',
-  /** Anchor for the SmartScreen / SHA-256 verification explainer (on /setup). */
-  verify: '/setup#smartscreen',
+  /** The download check (SHA-256), in /setup's For developers section. */
+  verify: '/setup#verify',
 } as const;

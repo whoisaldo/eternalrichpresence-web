@@ -313,7 +313,6 @@ main > .page-hero:last-child { padding-bottom: clamp(80px, 9vw, 128px); }
 .prose ul, .prose ol { margin: 12px 0; padding-left: 22px; }
 .prose li { margin: 8px 0; }
 .prose-callout { max-width: 44em; margin: 0 0 32px; }
-.step-optional { color: var(--muted); font-weight: 400; }
 
 /* Numbered setup guide. */
 .guide { list-style: none; margin-top: 40px; display: flex; flex-direction: column; gap: 16px; }
@@ -325,6 +324,29 @@ main > .page-hero:last-child { padding-bottom: clamp(80px, 9vw, 128px); }
 .guide-step strong { color: var(--text); font-weight: 600; }
 .guide-step a { color: var(--text); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 0.18em; }
 .guide-step a:hover { color: var(--green); text-decoration-color: var(--green); }
+
+/* /setup: plain checks, the Spotify walk-through, copy boxes, developer notes. */
+.checks { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-top: 32px; max-width: 44em; }
+.checks li { position: relative; padding-left: 22px; color: var(--muted); font-size: 1rem; line-height: 1.6; }
+.checks li::before { content: ""; position: absolute; left: 2px; top: 0.62em; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.checks strong { color: var(--text); font-weight: 600; }
+.checks a, .walk a { color: var(--text); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 0.18em; }
+.checks a:hover, .walk a:hover { color: var(--green); text-decoration-color: var(--green); }
+.walk { list-style: none; counter-reset: walk; display: flex; flex-direction: column; gap: 12px; margin-top: 32px; max-width: 44em; }
+.walk li { counter-increment: walk; position: relative; padding: 16px 18px 16px 62px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); font-size: 1rem; line-height: 1.6; color: var(--text); }
+.walk li::before { content: counter(walk); position: absolute; left: 18px; top: 15px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 0.875rem; font-weight: 600; color: var(--green); background: rgba(30, 215, 96, 0.12); }
+.walk strong { font-weight: 600; }
+.walk-why { display: block; margin-top: 6px; font-size: 0.875rem; color: var(--muted); }
+.copy { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; margin-top: 8px; padding: 6px 6px 6px 12px; border-radius: var(--r-sm); background: var(--bg); border: 1px solid var(--border-strong); }
+.copy code { font-family: var(--mono); font-size: 0.875rem; color: var(--text); overflow-wrap: anywhere; user-select: all; }
+.copy-btn { flex: none; height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--raised); color: var(--text); font: inherit; font-size: 0.8125rem; font-weight: 500; cursor: pointer; }
+.copy-btn:hover { background: var(--hover); }
+.dev { border-top: 1px solid var(--border); padding-top: 18px; }
+.dev summary { cursor: pointer; width: fit-content; font-size: 1rem; font-weight: 500; color: var(--muted); }
+.dev summary:hover { color: var(--text); }
+.dev .prose { margin-top: 8px; }
+.dev .prose h3 { margin-top: 24px; }
+.dev .checksum { color: var(--text); }
 
 /* Command block. */
 .cmd { font-family: var(--mono); font-size: 0.8125rem; line-height: 1.7; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-md); padding: 14px 16px; margin: 14px 0; overflow-x: auto; color: var(--text); white-space: pre; }

@@ -3,24 +3,37 @@ import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
-import { LINKS, ROUTES } from '../lib/site';
+import { LINKS, ROUTES, SITE } from '../lib/site';
 import { getReleases } from '../lib/github';
 
 const data = await getReleases();
 const stable = data.stable;
 const dl = stable?.download ?? null;
+const fileName = dl?.name ?? 'EternalRichPresence.exe';
 
 const description =
-  'Set up EternalRichPresence: run the exe, play a song, and optionally connect Spotify. Plus privacy settings, troubleshooting and how to check the SHA-256 of your download.';
+  'Set up EternalRichPresence in three steps: download it, open it, play a song. Plus what to check if nothing shows up, and Spotify in about five minutes.';
 
-// Build the SHA-256 verification command with the real current filename.
-const escapeHtml = (s: string) =>
-  s.replace(/[&<>"']/g, (c) =>
-    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
-  );
-const fileName = dl?.name ?? 'EternalRichPresence.exe';
-const verifyCmdHtml = `<span class="tok-comment"># PowerShell, in the folder where you saved the download</span>\nGet-FileHash .\\${escapeHtml(fileName)} -Algorithm SHA256`;
-const sourceCmdHtml = `git clone ${LINKS.github}.git\ncd Eternal-Rich-Presence\npip install -r requirements.txt\npython main.py`;
+const REDIRECT = 'http://127.0.0.1:8888/callback';
+const SOURCE = [
+  `git clone ${LINKS.github}.git`,
+  'cd Eternal-Rich-Presence',
+  'python -m venv .venv',
+  '.venv\\Scripts\\activate',
+  'pip install -r requirements.txt',
+  'python main.py',
+].join('\n');
+const FLAGS = `EternalRichPresence [option | eternalrp:// link]
+
+--setup            Open the settings window
+--open-config      Open config.py in Notepad
+--open-log         Open the log file
+--print-paths      Print app/config/log paths
+--clear            Force-clear any stuck Discord presence
+--register-uri     Register the Listen Along link handlers
+--unregister-uri   Remove the Listen Along link handlers
+--version          Print the app version
+--help             Show this help`;
 ---
 
 <Base title="Setup guide" path="/setup" description={description}>
@@ -32,8 +45,7 @@ const sourceCmdHtml = `git clone ${LINKS.github}.git\ncd Eternal-Rich-Presence\n
         <span class="eyebrow">Setup</span>
         <h1>Setup guide.</h1>
         <p class="lede">
-          Run the exe and play a song. There is no installer and nothing to set
-          up for Discord. Spotify is optional and takes a few more steps.
+          Three steps and you're done. Spotify takes about five minutes more.
         </p>
       </div>
     </header>
@@ -45,147 +57,53 @@ const sourceCmdHtml = `git clone ${LINKS.github}.git\ncd Eternal-Rich-Presence\n
             <div class="callout warn-box prose-callout">
               <Icon name="warn" />
               <p>
-                This guide describes the upcoming stable release, which isn't
-                published yet. The only build on GitHub today is an early
-                pre-release that is set up differently; follow the notes on its
-                <a href={LINKS.githubReleases} target="_blank" rel="noopener">GitHub release</a>.
+                Version 2.0 isn't out yet, and this guide is for 2.0. The early
+                test version on{' '}
+                <a href={LINKS.githubReleases} target="_blank" rel="noopener">GitHub</a>{' '}
+                works differently; its own page explains it.
               </p>
             </div>
           )
         }
 
-        <div class="prose">
-          <h2>What you need</h2>
-          <ul>
-            <li>Windows 10 or later.</li>
-            <li>The Discord desktop app, running and signed in on the same PC.</li>
-            <li>The Apple Music app for Windows or iTunes, or Spotify.</li>
-            <li>
-              For Spotify only: a Spotify Premium account and a free Spotify
-              developer app of your own (step 3).
-            </li>
-          </ul>
-        </div>
-
         <ol class="guide">
           <li class="guide-step">
             <span class="gn">1</span>
             <div>
-              <h2>Download and run</h2>
+              <h2>Download it</h2>
               <p>
-                Get <span class="inline-code">EternalRichPresence.exe</span> from the
-                <a href={ROUTES.download}>download page</a>. Put it in a folder of
-                its own, because it saves its settings file,
-                <span class="inline-code">config.py</span>, next to itself. Then run
-                it. It doesn't need administrator rights.
-              </p>
-              <p>
-                The app has its own Discord application built in, so on the first
-                run it writes <span class="inline-code">config.py</span> and goes
-                straight to the system tray. No setup window opens. If you can't
-                see the icon, look in the tray's overflow area (the arrow next to
-                the clock).
-              </p>
-              <p>
-                Windows may show a SmartScreen warning because the build isn't
-                code-signed.
-                <a href="#smartscreen">Here's why, and how to check the download</a>.
+                Go to the <a href={ROUTES.download}>download page</a> and click
+                <strong>Download for Windows</strong>. It works on Windows 10 and 11.
               </p>
             </div>
           </li>
-
-          <li class="guide-step">
+          <li class="guide-step" id="smartscreen">
             <span class="gn">2</span>
             <div>
-              <h2>Play something</h2>
+              <h2>Open it</h2>
+              <p>Open {SITE.name} from your Downloads folder.</p>
               <p>
-                Start a track in Apple Music or iTunes. Your Discord profile shows
-                <strong>Listening to</strong> with the cover, the title, the artist
-                and a progress bar. Pause the music and the status clears.
+                If Windows shows a blue box that says “Windows protected your PC”,
+                click <strong>More info</strong>, then <strong>Run anyway</strong>.
+                It shows because the app is new and not yet signed with a paid
+                certificate.
               </p>
               <p>
-                Spotify isn't detected until you connect it in the next step. The
-                app doesn't read other players.
+                No window opens. The app sits in the tray, the small icons by the
+                clock.
               </p>
             </div>
           </li>
-
           <li class="guide-step">
             <span class="gn">3</span>
             <div>
-              <h2>Connect Spotify <span class="step-optional">(optional)</span></h2>
+              <h2>Play a song</h2>
               <p>
-                The app reads Spotify through Spotify's Web API, using a developer
-                app that you create. Spotify only lets an account with
-                <strong>Premium</strong> use its own developer app.
+                Open the Discord app on the same PC, then play a song in Apple Music
+                or iTunes. Your Discord profile shows <strong>Listening to</strong>,
+                with the cover and a progress bar.
               </p>
-              <p>
-                <strong>a.</strong> Open the
-                <a href={LINKS.spotifyDashboard} target="_blank" rel="noopener">Spotify Developer Dashboard</a>
-                and create an app. Choose <strong>Web API</strong>.<br />
-                <strong>b.</strong> Add this redirect URI exactly:
-                <span class="inline-code">http://127.0.0.1:8888/callback</span>.
-                Spotify no longer accepts <span class="inline-code">localhost</span>.<br />
-                <strong>c.</strong> Copy the app's <strong>Client ID</strong> and
-                <strong>Client Secret</strong>.<br />
-                <strong>d.</strong> Right-click the tray icon and choose
-                <strong>Dev &gt; Open Setup</strong>. Paste both values into the
-                Spotify card and press <strong>Save &amp; Launch</strong>.<br />
-                <strong>e.</strong> Your browser opens a Spotify sign-in. Approve it.
-              </p>
-              <p>
-                Spotify ends the sign-in after six months. When that happens, the
-                browser sign-in opens again; approve it and Spotify comes back.
-              </p>
-            </div>
-          </li>
-
-          <li class="guide-step">
-            <span class="gn">4</span>
-            <div>
-              <h2>Choose what leaves your PC</h2>
-              <p>
-                Right-click the tray icon and open <strong>Settings</strong>. The
-                first two are also in the setup window.
-              </p>
-              <p>
-                <strong>Upload Album Art</strong> (on by default). Discord needs a
-                web link to show a cover. The app uses Spotify's own artwork link,
-                or looks the song up by title and artist in Apple's public
-                catalogue. Only when neither has the cover does it upload the image
-                to <span class="inline-code">litterbox.catbox.moe</span>, a temporary
-                host that deletes it after 24 hours. Turn this off and the app
-                looks nothing up and uploads nothing; Discord shows the app icon
-                instead.
-              </p>
-              <p>
-                <strong>Auto-Accept Join Requests</strong> (on by default). Accepts
-                Listen Along requests from anyone who clicks Join on your status.
-                Turn it off to ignore them.
-              </p>
-              <p>
-                <strong>Start with Windows</strong> (off by default). Starts the app
-                when you sign in.
-              </p>
-            </div>
-          </li>
-
-          <li class="guide-step">
-            <span class="gn">5</span>
-            <div>
-              <h2>Listen Along</h2>
-              <p>
-                Friends who also run EternalRichPresence can click
-                <strong>Join</strong> on your status. Their copy of the app finds
-                the song on Spotify and starts it at your position. That needs
-                Spotify connected on their PC, Premium, and Spotify open. If it
-                can't play the song on Spotify, it opens an Apple Music search
-                for it in the browser.
-              </p>
-              <p>
-                If clicking Join does nothing, choose <strong>Repair Listen
-                Along</strong> in the tray menu.
-              </p>
+              <p>Spotify needs the <a href="#spotify">one-time setup below</a> first.</p>
             </div>
           </li>
         </ol>
@@ -196,122 +114,221 @@ const sourceCmdHtml = `git clone ${LINKS.github}.git\ncd Eternal-Rich-Presence\n
       <div class="wrap">
         <div class="sec-head">
           <span class="eyebrow">Troubleshooting</span>
-          <h2>When the status doesn't show.</h2>
+          <h2>If nothing shows up.</h2>
         </div>
-        <div class="prose">
-          <ul>
-            <li>
-              Make sure the Discord desktop app is open and that activity sharing
-              is on under <strong>Activity Privacy</strong> in Discord's settings.
-            </li>
-            <li>
-              If Discord was restarted, choose <strong>Reconnect to Discord</strong>
-              in the tray menu.
-            </li>
-            <li>
-              The log is at
-              <span class="inline-code">%LOCALAPPDATA%\EternalRichPresence\eternalrp.log</span>.
-              Open it from the tray with <strong>Dev &gt; Open Log File</strong>.
-              It contains the titles you played and the names of people who
-              joined, so read it before you share it.
-            </li>
-            <li>
-              Still stuck? <a href={LINKS.issues} target="_blank" rel="noopener">Open an issue on GitHub</a>
-              or email <a href={`mailto:${LINKS.supportEmail}`}>{LINKS.supportEmail}</a>.
-            </li>
-          </ul>
-
-          <h3>Running from source</h3>
-          <p>
-            You need Windows and Python 3.11 or later. The app creates
-            <span class="inline-code">config.py</span> on the first run, the same
-            way the exe does.
-          </p>
-          <div class="cmd" set:html={sourceCmdHtml}></div>
-        </div>
+        <ul class="checks">
+          <li>
+            <strong>Is the Discord app open?</strong> It has to be the Discord app
+            on this PC. Discord in a web browser can't show it.
+          </li>
+          <li>
+            <strong>Is a song playing?</strong> When the music is paused, your
+            status clears.
+          </li>
+          <li>
+            <strong>Is sharing your activity turned on?</strong> In Discord, open
+            your settings and look in the activity privacy section. Sharing your
+            activity with others has to be on.
+          </li>
+          <li>
+            <strong>Try reconnecting.</strong> Right-click the
+            {SITE.name} icon by the clock and choose
+            <strong>Reconnect to Discord</strong>.
+          </li>
+          <li>
+            <strong>Can't find the icon?</strong> Click the small arrow by the
+            clock. Windows often hides new icons there.
+          </li>
+          <li>
+            <strong>Spotify stopped showing?</strong> Spotify asks you to sign in
+            again every six months, and the app opens that page for you. If you
+            closed it, right-click the icon, choose <strong>Exit</strong>, and
+            open the app again.
+          </li>
+          <li>
+            <strong>Still stuck?</strong>
+            <a href={`mailto:${LINKS.supportEmail}`}>Email us</a> or
+            <a href={LINKS.issues} target="_blank" rel="noopener">report a problem</a>.
+          </li>
+        </ul>
       </div>
     </section>
 
-    <section id="smartscreen" class="page-section">
+    <section id="spotify" class="page-section">
       <div class="wrap">
         <div class="sec-head">
-          <span class="eyebrow">Checking your download</span>
-          <h2>Windows flagged it? Here's why, and how to check it.</h2>
-        </div>
-        <div class="prose">
+          <span class="eyebrow">Spotify (optional, about five minutes)</span>
+          <h2>Add Spotify.</h2>
           <p>
-            When you run the download, Windows may show a blue
-            <strong>"Windows protected your PC"</strong> SmartScreen dialog, or your
-            browser may say the file is "not commonly downloaded." That happens
-            because the build isn't <strong>code-signed</strong>. SmartScreen
-            also distrusts new files until enough people have run them. The
-            warning is about the file's reputation. It is not a malware detection.
-          </p>
-
-          <div class="callout info">
-            <Icon name="shield" />
-            <p>
-              You can check the file yourself. Each release lists a
-              <strong>SHA-256</strong> checksum. Hash the file you downloaded and
-              compare. If they match, you have the exact file that was published.
-            </p>
-          </div>
-
-          <h3>Check the SHA-256</h3>
-          <p>
-            Open <strong>PowerShell</strong>, go to the folder where the file
-            landed, and run:
-          </p>
-          <div class="cmd" set:html={verifyCmdHtml}></div>
-          {
-            dl?.sha256 ? (
-              <>
-                <p>
-                  The current release (<span class="inline-code">{dl.name}</span>)
-                  should hash to:
-                </p>
-                <p class="checksum">{dl.sha256}</p>
-                <p>
-                  Case doesn't matter. The same value is on the
-                  <a href={stable?.htmlUrl} target="_blank" rel="noopener">GitHub release</a>
-                  {stable?.checksumsUrl && (
-                    <>
-                      , in its <a href={stable.checksumsUrl}>SHA256SUMS.txt</a>,
-                    </>
-                  )}{' '}
-                  and on the <a href={ROUTES.releases}>releases page</a>.
-                </p>
-              </>
-            ) : (
-              <p>
-                Compare the output with the SHA-256 on the
-                <a href={ROUTES.releases}>releases page</a> or the
-                <a href={LINKS.githubReleases} target="_blank" rel="noopener">GitHub release</a>.
-              </p>
-            )
-          }
-
-          <div class="callout warn-box">
-            <Icon name="warn" />
-            <p>
-              If the hash <strong>doesn't</strong> match, don't run the file.
-              Delete it and download it again from the GitHub release. A mismatch
-              means the file changed after it was published or came from
-              somewhere else.
-            </p>
-          </div>
-
-          <h3>Run it anyway</h3>
-          <p>
-            Once the hash matches, click <strong>More info</strong> on the
-            SmartScreen dialog, then <strong>Run anyway</strong>. Only do this for
-            a file you downloaded from the
-            <a href={LINKS.githubReleases} target="_blank" rel="noopener">official GitHub releases</a>,
-            never from a re-upload.
+            You need Spotify Premium. Spotify makes each person create their own
+            small, free “app” on its website, and it will ask you to sign in again
+            every six months. Make your own rather than using a friend's: each one
+            works for at most five people.
           </p>
         </div>
+        <ol class="walk">
+          <li>
+            Open the
+            <a href={LINKS.spotifyDashboard} target="_blank" rel="noopener">Spotify Developer Dashboard</a>,
+            log in with your Spotify account, and click <strong>Create app</strong>.
+          </li>
+          <li>
+            Type any name and description. For example:
+            <span class="copy"><code>My Discord status</code><button type="button" class="copy-btn" data-copy="My Discord status" hidden>Copy</button></span>
+            <span class="copy"><code>Shows what I play on Discord</code><button type="button" class="copy-btn" data-copy="Shows what I play on Discord" hidden>Copy</button></span>
+          </li>
+          <li>
+            Under <strong>Redirect URIs</strong>, paste this address exactly and
+            add it:
+            <span class="copy"><code>{REDIRECT}</code><button type="button" class="copy-btn" data-copy={REDIRECT} hidden>Copy</button></span>
+            <span class="walk-why">It has to be 127.0.0.1. Spotify doesn't accept “localhost”.</span>
+          </li>
+          <li>Tick <strong>Web API</strong>, then click <strong>Save</strong>.</li>
+          <li>
+            Open your new app's <strong>Settings</strong>. Copy the
+            <strong>Client ID</strong>: a long code Spotify shows you. Then copy the
+            <strong>Client Secret</strong>, the second code on the same page.
+          </li>
+          <li>
+            Right-click the {SITE.name} icon by the clock and choose
+            <strong>Dev</strong>, then <strong>Open Setup</strong>.
+          </li>
+          <li>
+            Paste the Client ID into <strong>Spotify Client ID</strong> and the
+            Client Secret into <strong>Spotify Client Secret</strong>. Check that
+            <strong>Spotify Redirect URI</strong> shows the same address as in
+            step 3, then click <strong>Save &amp; Launch</strong>. The app restarts.
+          </li>
+          <li>
+            Your browser opens a Spotify page asking for permission. Approve it.
+            Spotify now shows on Discord whenever it's playing.
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="good-to-know" class="page-section">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">Good to know</span>
+          <h2>A few handy settings.</h2>
+        </div>
+        <ul class="checks">
+          <li>
+            <strong>Start it with Windows.</strong> Right-click the icon, open
+            <strong>Settings</strong> and tick <strong>Start with Windows</strong>.
+          </li>
+          <li>
+            <strong>Listen Along.</strong> Friends who also have the app can click
+            <strong>Join</strong> on your status. If they've set up Spotify, your
+            song starts there, close to where you are. If not, a search for it
+            opens on Apple Music.
+          </li>
+          <li>
+            <strong>Hide album covers.</strong> In <strong>Settings</strong>, untick
+            <strong>Upload Album Art</strong>. Discord then shows the app's icon.
+          </li>
+          <li>
+            <strong>Take a break.</strong> <strong>Pause</strong> in the tray menu
+            stops sharing until you resume. <strong>Exit</strong> clears your
+            status and quits.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="page-section">
+      <div class="wrap">
+        <details class="dev" id="developers">
+          <summary>For developers</summary>
+          <div class="prose">
+            <h3 id="verify">Check the download</h3>
+            <p>
+              The exe isn't code-signed, so SmartScreen warns about it until
+              enough people have run it. To check your copy is the one GitHub
+              built, hash it in PowerShell and compare with the release's
+              <span class="inline-code">SHA256SUMS.txt</span> (from 2.0 on):
+            </p>
+            <pre class="cmd">{`Get-FileHash .\\${fileName} -Algorithm SHA256`}</pre>
+            {
+              dl?.sha256 && (
+                <>
+                  <p>The current release should hash to:</p>
+                  <p class="checksum">{dl.sha256}</p>
+                </>
+              )
+            }
+
+            <h3>Where things are</h3>
+            <ul>
+              <li>
+                Settings: <span class="inline-code">config.py</span>, next to the
+                exe. <strong>Dev &gt; Open Config File</strong> opens it.
+              </li>
+              <li>
+                Log: <span class="inline-code">%LOCALAPPDATA%\EternalRichPresence\eternalrp.log</span>,
+                or <strong>Dev &gt; Open Log File</strong>. It lists the songs you
+                played and who asked to join, so read it before you share it.
+              </li>
+              <li>
+                Spotify sign-in:
+                <span class="inline-code">%LOCALAPPDATA%\EternalRichPresence\.spotify_token_cache</span>.
+              </li>
+              <li>
+                Everything the app sends, to whom and how to turn it off is in the
+                <a href={`${LINKS.github}#privacy`} target="_blank" rel="noopener">privacy section of the README</a>.
+              </li>
+              <li>
+                Join links stopped opening the app? Use <strong>Repair Listen Along</strong>
+                in the tray menu.
+              </li>
+            </ul>
+
+            <h3>Command-line options</h3>
+            <pre class="cmd">{FLAGS}</pre>
+
+            <h3>Run from source</h3>
+            <p>Python 3.11 or newer. The app itself runs on Windows.</p>
+            <pre class="cmd">{SOURCE}</pre>
+            <p>
+              All builds are on the
+              <a href={LINKS.githubReleases} target="_blank" rel="noopener">GitHub releases page</a>.
+            </p>
+          </div>
+        </details>
       </div>
     </section>
   </main>
   <Footer />
+
+  <script>
+    // Copy buttons: shown only when the clipboard API exists; without script
+    // the values stay plain selectable text.
+    if (navigator.clipboard) {
+      document.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach((btn) => {
+        btn.hidden = false;
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+            btn.textContent = 'Copied';
+            setTimeout(() => (btn.textContent = 'Copy'), 1500);
+          } catch {
+            btn.hidden = true;
+          }
+        });
+      });
+    }
+    // Open the developer section when a link points inside it (#verify).
+    const openTarget = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const el = id ? document.getElementById(id) : null;
+      const details = el?.closest('details');
+      if (details && !details.open) {
+        details.open = true;
+        el?.scrollIntoView();
+      }
+    };
+    openTarget();
+    window.addEventListener('hashchange', openTarget);
+  </script>
 </Base>

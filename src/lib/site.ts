@@ -32,6 +32,7 @@ export const LINKS = {
    */
   discord: null as string | null,
   spotifyDashboard: 'https://developer.spotify.com/dashboard',
+  repoApi: 'https://api.github.com/repos/sidebandstudio/Eternal-Rich-Presence',
   releasesApi:
     'https://api.github.com/repos/sidebandstudio/Eternal-Rich-Presence/releases',
   appleChart:

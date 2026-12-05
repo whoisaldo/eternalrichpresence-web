@@ -3,6 +3,8 @@ import type { Track } from '../lib/apple';
 import { LINKS, SITE } from '../lib/site';
 import Icon from './Icon.astro';
 import PresenceCard from './PresenceCard.astro';
+import StarCount from './StarCount.astro';
+import { getRepoStars, starsPhrase } from '../lib/github';
 
 interface Props {
   tracks: Track[];
@@ -11,6 +13,7 @@ interface Props {
 }
 const { tracks, downloadHref = '#releases' } = Astro.props;
 const first = tracks[0];
+const stars = await getRepoStars();
 
 // Embed the build-time chart set for the client to cycle. Escape "<" so a track
 // name can never break out of the <script> tag.
@@ -44,8 +47,14 @@ const grooveTransform = `translate(${(290 - 488.7 * S).toFixed(1)} ${(470 - 488.
       <a class="btn btn-primary btn-lg" href={downloadHref}>
         <Icon name="download-arrow" /> Download for Windows
       </a>
-      <a class="btn btn-secondary btn-lg" href={LINKS.github} target="_blank" rel="noopener">
-        <Icon name="github" /> View on GitHub
+      <a
+        class="btn btn-secondary btn-lg"
+        href={LINKS.github}
+        target="_blank"
+        rel="noopener"
+        aria-label={stars ? `View on GitHub, ${starsPhrase(stars)}` : undefined}
+      >
+        <Icon name="github" /> View on GitHub<StarCount stars={stars} />
       </a>
     </div>
     <ul class="hero-meta">

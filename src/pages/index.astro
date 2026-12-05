@@ -8,12 +8,13 @@ import Setup from '../components/Setup.astro';
 import Contributing from '../components/Contributing.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
+import StarCount from '../components/StarCount.astro';
 import { LINKS } from '../lib/site';
 import { getChartTracks } from '../lib/apple';
-import { getReleases } from '../lib/github';
+import { getReleases, getRepoStars, starsPhrase } from '../lib/github';
 
 // Build-time data (no client-side fetch → no CORS at runtime).
-const [tracks, releases] = await Promise.all([getChartTracks(), getReleases()]);
+const [tracks, releases, stars] = await Promise.all([getChartTracks(), getReleases(), getRepoStars()]);
 ---
 
 <Base title="Home" path="/">
@@ -37,8 +38,14 @@ const [tracks, releases] = await Promise.all([getChartTracks(), getReleases()]);
           <a class="btn btn-primary btn-lg" href="#releases">
             <Icon name="download-arrow" /> Download for Windows
           </a>
-          <a class="btn btn-secondary btn-lg" href={LINKS.github} target="_blank" rel="noopener">
-            <Icon name="github" /> Star on GitHub
+          <a
+            class="btn btn-secondary btn-lg"
+            href={LINKS.github}
+            target="_blank"
+            rel="noopener"
+            aria-label={stars ? `Star on GitHub, ${starsPhrase(stars)}` : undefined}
+          >
+            <Icon name="github" /> Star on GitHub<StarCount stars={stars} />
           </a>
         </div>
       </div>

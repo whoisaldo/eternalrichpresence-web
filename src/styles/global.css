@@ -106,6 +106,12 @@ nav { position: sticky; top: 0; z-index: 50; height: var(--nav-h); background: r
 .nav-link svg { width: 16px; height: 16px; }
 .nav-links .btn { margin-left: 8px; }
 
+/* GitHub star count after a GitHub link (nav and buttons). */
+.count { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.count .count-star { width: 12px; height: 12px; flex: none; fill: var(--green); }
+.nav-link .count { margin-left: 2px; }
+.btn .count { margin-left: 4px; padding-left: 10px; border-left: 1px solid var(--border-strong); font-size: 0.875rem; }
+
 /* ----- Hero ---------------------------------------------------------------- */
 
 .hero { padding: clamp(40px, 5vw, 64px) 0 0; text-align: center; }

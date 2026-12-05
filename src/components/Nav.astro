@@ -1,5 +1,7 @@
 ---
 import Icon from './Icon.astro';
+import StarCount from './StarCount.astro';
+import { getRepoStars, starsPhrase } from '../lib/github';
 import { LINKS, ROUTES, SITE } from '../lib/site';
 
 interface Props {
@@ -9,6 +11,7 @@ interface Props {
 }
 const { active = 'home', downloadHref = ROUTES.releases } = Astro.props;
 const cur = (k: Props['active']) => (active === k ? 'page' : undefined);
+const stars = await getRepoStars();
 ---
 
 <nav>
@@ -20,8 +23,14 @@ const cur = (k: Props['active']) => (active === k ? 'page' : undefined);
     <div class="nav-links">
       <a class="nav-link" href={ROUTES.releases} aria-current={cur('releases')}>Releases</a>
       <a class="nav-link" href={ROUTES.setup} aria-current={cur('setup')}>Setup</a>
-      <a class="nav-link" href={LINKS.github} target="_blank" rel="noopener">
-        <Icon name="github" /> GitHub
+      <a
+        class="nav-link"
+        href={LINKS.github}
+        target="_blank"
+        rel="noopener"
+        aria-label={stars ? `GitHub repository, ${starsPhrase(stars)}` : undefined}
+      >
+        <Icon name="github" /> GitHub<StarCount stars={stars} />
       </a>
       <a class="btn btn-primary btn-sm" href={downloadHref}>
         <Icon name="download-arrow" /> Download

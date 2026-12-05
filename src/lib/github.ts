@@ -162,18 +162,24 @@ function normalize(r: GhRelease): Release {
   };
 }
 
+/** GET a GitHub API URL as JSON, with the optional token and a 10 s timeout. */
+async function getJson(url: string): Promise<unknown> {
+  const headers: Record<string, string> = {
+    'User-Agent': 'eternalrichpresence-web (build)',
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+  // Optional token lifts the unauthenticated rate limit (60 requests an hour
+  // per IP, shared with everything else on a CI runner).
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(10_000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
 async function fetchReleases(): Promise<ReleasesData> {
   try {
-    const headers: Record<string, string> = {
-      'User-Agent': 'eternalrichpresence-web (build)',
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-    };
-    // Optional token lifts the unauthenticated rate limit (60 requests an hour
-    // per IP, shared with everything else on a CI runner).
-    const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-    if (token) headers.Authorization = `Bearer ${token}`;
-
     // RELEASES_FIXTURE=path/to/releases.json renders a saved API response
     // instead, to preview how the pages handle a given set of releases.
     const fixture = process.env.RELEASES_FIXTURE;
@@ -181,12 +187,7 @@ async function fetchReleases(): Promise<ReleasesData> {
     if (fixture) {
       json = JSON.parse(await readFile(fixture, 'utf8'));
     } else {
-      const res = await fetch(LINKS.releasesApi, {
-        headers,
-        signal: AbortSignal.timeout(10_000),
-      });
-      if (!res.ok) throw new Error(`GitHub releases HTTP ${res.status}`);
-      json = await res.json();
+      json = await getJson(LINKS.releasesApi);
     }
     if (!Array.isArray(json)) throw new Error('Unexpected releases payload');
 
@@ -218,6 +219,38 @@ let cached: Promise<ReleasesData> | undefined;
 export function getReleases(): Promise<ReleasesData> {
   cached ??= fetchReleases();
   return cached;
+}
+
+let starsCached: Promise<number | null> | undefined;
+
+/**
+ * The repository's star count for this build, or null when GitHub can't be
+ * reached, rate-limits the request or reports none. Every page shares one
+ * request, and a failure never fails the build.
+ */
+export function getRepoStars(): Promise<number | null> {
+  starsCached ??= getJson(LINKS.repoApi)
+    .then((json) => {
+      const n = (json as { stargazers_count?: unknown }).stargazers_count;
+      return typeof n === 'number' && Number.isInteger(n) && n > 0 ? n : null;
+    })
+    .catch((err: Error) => {
+      console.warn(`[github] star count fetch failed: ${err.message}`);
+      return null;
+    });
+  return starsCached;
+}
+
+/** Compact star count: 20, 999, 1k, 1.2k, 12.3k. */
+export function formatStars(n: number): string {
+  if (n < 1000) return String(n);
+  const k = Math.round(n / 100) / 10;
+  return `${Number.isInteger(k) ? k : k.toFixed(1)}k`;
+}
+
+/** Spoken star count for accessible names: "1 star", "1,234 stars". */
+export function starsPhrase(n: number): string {
+  return `${n.toLocaleString('en-US')} ${n === 1 ? 'star' : 'stars'}`;
 }
 
 /** Human-readable file size, e.g. "32.6 MB". */

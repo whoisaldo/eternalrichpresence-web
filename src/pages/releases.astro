@@ -8,7 +8,7 @@ import { getReleases, formatSize } from '../lib/github';
 
 const data = await getReleases();
 const description =
-  'Every published build of EternalRichPresence, newest first, with release notes, download and SHA-256 checksum from GitHub Releases.';
+  'Every version of EternalRichPresence, newest first, with its notes and download.';
 ---
 
 <Base title="Releases" path="/releases" description={description}>
@@ -17,14 +17,8 @@ const description =
     <header class="page-hero">
       <div class="wrap">
         <a class="back-link" href={ROUTES.home}><Icon name="arrow-left" /> Back to home</a>
-        <span class="eyebrow">Changelog</span>
-        <h1>Releases.</h1>
-        <p class="lede">
-          Every published build, newest first, as listed on GitHub Releases when
-          this site was last built.
-          <a href={LINKS.githubReleases} target="_blank" rel="noopener">GitHub</a>
-          always has the current list.
-        </p>
+        <span class="eyebrow">Releases</span>
+        <h1>Every version, newest first.</h1>
       </div>
     </header>
 
@@ -35,10 +29,9 @@ const description =
             <div class="callout warn-box changelog-notice">
               <Icon name="warn" />
               <p>
-                There is no stable release yet. Everything below is an early
-                pre-release that works differently from the app described on
-                this site, and the <a href={ROUTES.setup}>setup guide</a> does
-                not apply to it.
+                Version 2.0 isn't out yet. The version below is an early test
+                version. It works differently from what this site describes, so
+                the <a href={ROUTES.setup}>setup guide</a> doesn't apply to it.
               </p>
             </div>
           )

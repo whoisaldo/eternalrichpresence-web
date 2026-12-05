@@ -44,6 +44,4 @@ export const ROUTES = {
   download: '/download',
   releases: '/releases',
   setup: '/setup',
-  /** The download check (SHA-256), in /setup's For developers section. */
-  verify: '/setup#verify',
 } as const;

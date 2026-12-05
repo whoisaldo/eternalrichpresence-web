@@ -395,6 +395,17 @@ main > .page-hero:last-child { padding-bottom: clamp(80px, 9vw, 128px); }
 .cl-title { font-size: 1.25rem; font-weight: 600; margin: 16px 0 4px; }
 .cl-notes { margin-top: 14px; }
 .cl-details { margin-top: 14px; }
+.cl-dev { margin-top: 14px; font-size: 0.875rem; color: var(--muted); }
+.cl-dev summary { cursor: pointer; width: fit-content; font-weight: 500; color: var(--muted); }
+.cl-dev summary:hover { color: var(--text); }
+.cl-dev p { margin-top: 8px; }
+.cl-dev .cmd { margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cl-dev .checksum { color: var(--text); }
+.cl-dev a { color: var(--text); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 0.18em; }
+.archive-steps { margin-top: 16px; padding: 14px 16px; border-radius: var(--r-md); background: var(--raised); border: 1px solid var(--border); font-size: 0.9375rem; line-height: 1.6; color: var(--muted); }
+.archive-steps strong, .archive-steps b { color: var(--text); font-weight: 600; }
+.archive-steps ol { margin: 8px 0 8px 20px; display: flex; flex-direction: column; gap: 6px; }
+.archive-steps a { color: var(--text); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 0.18em; }
 .cl-details summary { cursor: pointer; font-size: 0.9375rem; font-weight: 500; color: var(--text); width: fit-content; }
 .cl-details summary:hover { color: var(--green); }
 .cl-details .notes { margin-top: 12px; }

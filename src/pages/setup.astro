@@ -319,14 +319,19 @@ const FLAGS = `EternalRichPresence [option | eternalrp:// link]
             <p>
               The exe isn't code-signed, so SmartScreen warns about it until
               enough people have run it. To check your copy is the one GitHub
-              built, hash it in PowerShell and compare with the release's
-              <span class="inline-code">SHA256SUMS.txt</span> (from 2.0 on):
+              built, hash it in PowerShell, in the folder you saved it to, and
+              compare the result with the value published for that same release
+              (from 2.0 on):
             </p>
             <pre class="cmd">{`Get-FileHash .\\${fileName} -Algorithm SHA256`}</pre>
             {
-              dl?.sha256 && (
+              dl?.sha256 && stable && (
                 <>
-                  <p>The current release should hash to:</p>
+                  <p>
+                    For the current release, {stable.tag}, it should print the value
+                    below. For any other version, use the value listed with that
+                    version on the <a href={ROUTES.releases}>releases page</a>.
+                  </p>
                   <p class="checksum">{dl.sha256}</p>
                 </>
               )

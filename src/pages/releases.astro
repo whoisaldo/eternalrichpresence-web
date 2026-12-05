@@ -7,6 +7,21 @@ import { LINKS, ROUTES } from '../lib/site';
 import { getReleases, formatSize, historyFile } from '../lib/github';
 
 const data = await getReleases();
+
+/**
+ * Plain set-up steps for older builds that come as an archive, keyed by the
+ * archive's file name. Written from the archive's real contents (listed, not
+ * guessed): EternalRichPresence.v1.0.0.beta.rar holds EternalRichPresence.exe
+ * and Apple_Music_Icon.png at its top level.
+ */
+const ARCHIVE_STEPS: Record<string, string[]> = {
+  'EternalRichPresence.v1.0.0.beta.rar': [
+    'Windows 10 needs an app such as <a href="https://www.7-zip.org/" target="_blank" rel="noopener">7-Zip</a> (free) to open a .rar file. Recent versions of Windows 11 can open it themselves.',
+    'Unpack it into a folder of its own. You get two files, <b>EternalRichPresence.exe</b> and <b>Apple_Music_Icon.png</b>. Keep them together.',
+    'Run EternalRichPresence.exe. The first time, it makes a file called config.py next to itself.',
+    'This version needs a Discord application of your own: create one in the <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Discord Developer Portal</a>, open config.py in Notepad, paste the application&#39;s Client ID, save, and run the app again.',
+  ],
+};
 const description =
   'Every version of EternalRichPresence, newest first, with its notes and download.';
 ---
@@ -43,9 +58,11 @@ const description =
                 const isCurrent = r === data.stable && data.status === 'stable';
                 // The current release: only its exe. Older builds: exe or archive.
                 const file = historyFile(r, data);
-                // Only the exe has a published checksum to compare with;
-                // older builds' archives don't, so they get no verify link.
-                const verifiable = file !== null && file === r.download && Boolean(file.sha256 || r.checksumsUrl);
+                // Only an exe with a published checksum can be checked; older
+                // builds' archives have none, so they get no check.
+                const exe = file !== null && file === r.download ? file : null;
+                const verifiable = exe !== null && Boolean(exe.sha256 || r.checksumsUrl);
+                const archiveSteps = file !== null && file === r.archive ? ARCHIVE_STEPS[file.name] : undefined;
                 return (
                   <article class="changelog-item" id={r.id}>
                     <div class="rel-top">
@@ -82,19 +99,38 @@ const description =
                       <a class="back-link" href={r.htmlUrl} target="_blank" rel="noopener">
                         <Icon name="github" /> On GitHub
                       </a>
-                      {r.checksumsUrl && (
-                        <a class="back-link" href={r.checksumsUrl}>
-                          <Icon name="shield" /> SHA256SUMS.txt
-                        </a>
-                      )}
-                      {verifiable && file && (
-                        <a class="back-link" href={ROUTES.verify}>
-                          <Icon name="shield" /> How to verify {file.name}
-                        </a>
-                      )}
                     </div>
 
-                    {file?.sha256 && <p class="checksum">SHA-256 · {file.sha256}</p>}
+                    {archiveSteps && (
+                      <div class="archive-steps">
+                        <p><strong>How to set up this early test version</strong></p>
+                        <ol>
+                          {archiveSteps.map((step) => <li set:html={step} />)}
+                        </ol>
+                        <p>The setup guide on this site is for 2.0 and doesn't apply to this version.</p>
+                      </div>
+                    )}
+
+                    {verifiable && exe && (
+                      <details class="cl-dev">
+                        <summary>For developers</summary>
+                        <p>To check this {exe.name}, run this in PowerShell in the folder you saved it to:</p>
+                        <pre class="cmd">{`Get-FileHash .\\${exe.name} -Algorithm SHA256`}</pre>
+                        {exe.sha256 ? (
+                          <>
+                            <p>For {r.tag}, it should print:</p>
+                            <p class="checksum">{exe.sha256}</p>
+                          </>
+                        ) : (
+                          <p>Compare the result with this release's SHA256SUMS.txt.</p>
+                        )}
+                        {r.checksumsUrl && (
+                          <p>
+                            <a href={r.checksumsUrl}>SHA256SUMS.txt for {r.tag}</a>
+                          </p>
+                        )}
+                      </details>
+                    )}
                   </article>
                 );
               })}

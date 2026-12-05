@@ -1,9 +1,14 @@
 /**
- * GitHub Releases — fetched at BUILD TIME so the download link, version, notes,
- * and checksum are always read back from the single source of truth (the
- * tagged release), never hardcoded. If there are no releases yet (or the fetch
- * fails), callers fall back to a "coming soon" state.
+ * GitHub Releases, fetched once per build so the download link, version, notes
+ * and checksum come from the tagged release rather than being hardcoded.
+ *
+ * The site never presents a pre-release as the current download: `stable` is
+ * the newest release that is neither flagged as a pre-release on GitHub nor
+ * tagged with a SemVer pre-release suffix (v1.0.0-beta, v2.0.0-rc.1). When
+ * there is no stable release yet, pages say so and link to GitHub instead.
+ * A failed or rate-limited fetch is reported as `error`, not as "no releases".
  */
+import { readFile } from 'node:fs/promises';
 import { marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
 import { LINKS } from './site';
@@ -19,25 +24,39 @@ export interface ReleaseAsset {
 export interface Release {
   tag: string;
   name: string;
+  /** Anchor id on /releases, derived from the tag. */
+  id: string;
   dateISO: string;
   /** e.g. "February 25, 2026" */
   dateLabel: string;
   /** e.g. "February 2026" */
   dateMonthYear: string;
+  /** Flagged on GitHub, or tagged with a SemVer pre-release suffix. */
   prerelease: boolean;
-  /** Raw markdown body, verbatim from the release. */
-  bodyMarkdown: string;
-  /** Rendered HTML of the body (owner-authored, trusted, build-time). */
+  /** Rendered, sanitized HTML of the release body. */
   bodyHtml: string;
   htmlUrl: string;
-  /** The best download asset, or null if the release has no assets. */
+  /** The best download asset, or null if the release has no usable asset. */
   download: ReleaseAsset | null;
+  /** URL of a SHA256SUMS.txt asset, when the release has one. */
+  checksumsUrl: string | null;
 }
 
+export type ReleasesStatus =
+  /** At least one stable release exists. */
+  | 'stable'
+  /** Only pre-releases have been published. */
+  | 'prerelease-only'
+  /** The API answered with no published releases. */
+  | 'none'
+  /** The fetch failed (network, rate limit, bad payload). */
+  | 'error';
+
 export interface ReleasesData {
-  /** False when there are no published releases or the fetch failed. */
-  available: boolean;
-  latest: Release | null;
+  status: ReleasesStatus;
+  /** Newest stable release, or null. */
+  stable: Release | null;
+  /** Every published release, newest first. */
   releases: Release[];
 }
 
@@ -82,15 +101,18 @@ function renderMarkdown(body: string): string {
   });
 }
 
-/** Prefer a runnable installer, then an archive, then anything present. */
+const APP_EXE = 'EternalRichPresence.exe';
+const CHECKSUMS_FILE = /^SHA256SUMS(\.txt)?$/i;
+
+/** The app exe first, then any installer or archive. Never a checksum or signature file. */
 function pickAsset(assets: GhAsset[]): ReleaseAsset | null {
-  if (!assets?.length) return null;
   const find = (re: RegExp) => assets.find((a) => re.test(a.name));
   const chosen =
+    assets.find((a) => a.name.toLowerCase() === APP_EXE.toLowerCase()) ||
     find(/\.exe$/i) ||
     find(/\.msi$/i) ||
-    find(/\.(zip|rar|7z)$/i) ||
-    assets[0];
+    find(/\.(zip|7z|rar)$/i);
+  if (!chosen) return null;
   return {
     name: chosen.name,
     url: chosen.browser_download_url,
@@ -101,6 +123,9 @@ function pickAsset(assets: GhAsset[]): ReleaseAsset | null {
         : null,
   };
 }
+
+/** SemVer pre-release suffix on a tag: v1.0.0-beta, 2.0.0-rc.1. */
+const PRERELEASE_TAG = /^v?\d+(\.\d+)*-[0-9a-z.-]+$/i;
 
 function fmtMonthYear(iso: string): string {
   return new Intl.DateTimeFormat('en-US', {
@@ -120,43 +145,49 @@ function fmtFull(iso: string): string {
 
 function normalize(r: GhRelease): Release {
   const iso = r.published_at || r.created_at;
-  const body = r.body ?? '';
+  const assets = r.assets ?? [];
   return {
     tag: r.tag_name,
     name: (r.name && r.name.trim()) || r.tag_name,
+    id: r.tag_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
     dateISO: iso,
     dateLabel: fmtFull(iso),
     dateMonthYear: fmtMonthYear(iso),
-    prerelease: r.prerelease,
-    bodyMarkdown: body,
-    bodyHtml: renderMarkdown(body),
+    prerelease: r.prerelease || PRERELEASE_TAG.test(r.tag_name),
+    bodyHtml: renderMarkdown(r.body ?? ''),
     htmlUrl: r.html_url,
-    download: pickAsset(r.assets),
+    download: pickAsset(assets),
+    checksumsUrl:
+      assets.find((a) => CHECKSUMS_FILE.test(a.name))?.browser_download_url ?? null,
   };
 }
 
-export async function getReleases(): Promise<ReleasesData> {
-  const empty: ReleasesData = { available: false, latest: null, releases: [] };
+async function fetchReleases(): Promise<ReleasesData> {
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10_000);
     const headers: Record<string, string> = {
       'User-Agent': 'eternalrichpresence-web (build)',
       Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',
     };
-    // Optional token lifts the unauthenticated rate limit on CI builds.
+    // Optional token lifts the unauthenticated rate limit (60 requests an hour
+    // per IP, shared with everything else on a CI runner).
     const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
     if (token) headers.Authorization = `Bearer ${token}`;
 
-    const res = await fetch(LINKS.releasesApi, {
-      headers,
-      signal: controller.signal,
-    });
-    clearTimeout(timeout);
-    if (!res.ok) throw new Error(`GitHub releases HTTP ${res.status}`);
-
-    const json: unknown = await res.json();
+    // RELEASES_FIXTURE=path/to/releases.json renders a saved API response
+    // instead, to preview how the pages handle a given set of releases.
+    const fixture = process.env.RELEASES_FIXTURE;
+    let json: unknown;
+    if (fixture) {
+      json = JSON.parse(await readFile(fixture, 'utf8'));
+    } else {
+      const res = await fetch(LINKS.releasesApi, {
+        headers,
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!res.ok) throw new Error(`GitHub releases HTTP ${res.status}`);
+      json = await res.json();
+    }
     if (!Array.isArray(json)) throw new Error('Unexpected releases payload');
 
     const releases = (json as GhRelease[])
@@ -168,14 +199,25 @@ export async function getReleases(): Promise<ReleasesData> {
       )
       .map(normalize);
 
-    if (!releases.length) return empty;
-    return { available: true, latest: releases[0], releases };
+    const stable = releases.find((r) => !r.prerelease) ?? null;
+    const status: ReleasesStatus = stable
+      ? 'stable'
+      : releases.length
+        ? 'prerelease-only'
+        : 'none';
+    return { status, stable, releases };
   } catch (err) {
-    console.warn(
-      `[github] releases fetch failed, showing coming-soon: ${(err as Error).message}`,
-    );
-    return empty;
+    console.warn(`[github] releases fetch failed: ${(err as Error).message}`);
+    return { status: 'error', stable: null, releases: [] };
   }
+}
+
+let cached: Promise<ReleasesData> | undefined;
+
+/** Releases for this build. Every page shares one request. */
+export function getReleases(): Promise<ReleasesData> {
+  cached ??= fetchReleases();
+  return cached;
 }
 
 /** Human-readable file size, e.g. "32.6 MB". */

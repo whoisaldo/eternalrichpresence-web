@@ -281,3 +281,16 @@ footer { border-top: 1px solid var(--line); padding: 40px 0; }
      page content would show through the sticky bar — give it a solid fill. */
   nav { background: var(--surface) !important; }
 }
+
+/* Release states (landing card + /releases). */
+.btn-block { width: 100%; justify-content: center; }
+.cta-row-tight { margin-top: 16px; gap: 10px; }
+.coming-soon-text { color: var(--muted); font-size: 14.5px; }
+.page-hero .lede a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+.changelog-notice { margin: 0 0 8px; max-width: 52em; }
+.changelog-item { scroll-margin-top: 84px; }
+.cl-notes { margin-top: 14px; }
+.cl-details { margin-top: 14px; }
+.cl-details summary { cursor: pointer; font-size: 14px; color: var(--text); width: fit-content; }
+.cl-details summary:hover { color: var(--accent); }
+.cl-details .notes { margin-top: 12px; }

@@ -7,9 +7,8 @@ import { LINKS, ROUTES } from '../lib/site';
 import { getReleases, formatSize } from '../lib/github';
 
 const data = await getReleases();
-const releasesPage = LINKS.githubReleases;
 const description =
-  'Every build of EternalRichPresence, newest first — version, release notes, download, and SHA-256, pulled live from GitHub Releases.';
+  'Every published build of EternalRichPresence, newest first, with release notes, download and SHA-256 checksum from GitHub Releases.';
 ---
 
 <Base title="Releases" path="/releases" description={description}>
@@ -22,8 +21,10 @@ const description =
         <span class="eyebrow" style="margin-top:18px;display:inline-block;">Changelog</span>
         <h1>Releases</h1>
         <p class="lede">
-          Every build of EternalRichPresence, newest first — read straight from
-          GitHub Releases, so this list is never out of date.
+          Every published build, newest first, as listed on GitHub Releases when
+          this site was last built.
+          <a href={LINKS.githubReleases} target="_blank" rel="noopener">GitHub</a>
+          always has the current list.
         </p>
       </div>
     </header>
@@ -31,64 +32,92 @@ const description =
     <section style="padding-top:32px;">
       <div class="wrap">
         {
-          data.available ? (
+          data.status === 'prerelease-only' && (
+            <div class="callout warn-box changelog-notice">
+              <Icon name="warn" />
+              <p>
+                There is no stable release yet. Everything below is an early
+                pre-release that works differently from the app described on
+                this site, and the <a href={ROUTES.setup}>setup guide</a> does
+                not apply to it.
+              </p>
+            </div>
+          )
+        }
+        {
+          data.releases.length ? (
             <div class="changelog">
-              {data.releases.map((r, idx) => (
-                <article class="changelog-item">
-                  <div class="rel-top">
-                    <div class="tag-row">
-                      <span class="ver">{r.tag}</span>
-                      {idx === 0 && <span class="badge latest">Latest</span>}
-                      {r.prerelease && <span class="badge pre">Pre-release</span>}
+              {data.releases.map((r) => {
+                const isCurrent = r === data.stable;
+                return (
+                  <article class="changelog-item" id={r.id}>
+                    <div class="rel-top">
+                      <div class="tag-row">
+                        <span class="ver">{r.tag}</span>
+                        {isCurrent && <span class="badge latest">Latest</span>}
+                        {r.prerelease && <span class="badge pre">Pre-release</span>}
+                      </div>
+                      <time class="rel-date" datetime={r.dateISO}>{r.dateLabel}</time>
                     </div>
-                    <span class="rel-date">{r.dateLabel}</span>
-                  </div>
 
-                  {r.name !== r.tag && <h2 class="cl-title">{r.name}</h2>}
+                    {r.name !== r.tag && <h2 class="cl-title">{r.name}</h2>}
 
-                  {r.bodyHtml ? (
-                    <div class="notes" set:html={r.bodyHtml} />
-                  ) : (
-                    <p class="notes">No release notes were provided for this build.</p>
-                  )}
-
-                  <div class="cl-meta">
-                    {r.download ? (
-                      <a class="btn btn-primary cl-download" href={r.download.url}>
-                        <Icon name="download-arrow" /> Download {r.download.name}
-                        {r.download.sizeBytes ? ` · ${formatSize(r.download.sizeBytes)}` : ''}
-                      </a>
+                    {r.bodyHtml ? (
+                      isCurrent ? (
+                        <div class="notes cl-notes" set:html={r.bodyHtml} />
+                      ) : (
+                        <details class="cl-details">
+                          <summary>Release notes</summary>
+                          <div class="notes" set:html={r.bodyHtml} />
+                        </details>
+                      )
                     ) : (
-                      <a class="btn" href={r.htmlUrl} target="_blank" rel="noopener">
-                        <Icon name="github" /> View on GitHub
-                      </a>
+                      <p class="notes cl-notes">No release notes were published with this build.</p>
                     )}
-                    <a class="back-link" href={ROUTES.verify}>
-                      <Icon name="shield" /> How to verify
-                    </a>
-                  </div>
 
-                  {r.download?.sha256 && (
-                    <p class="checksum">SHA-256 · {r.download.sha256}</p>
-                  )}
-                </article>
-              ))}
+                    <div class="cl-meta">
+                      {r.download ? (
+                        <a class={`btn ${isCurrent ? 'btn-primary ' : ''}cl-download`} href={r.download.url}>
+                          <Icon name="download-arrow" /> Download {r.download.name}
+                          {r.download.sizeBytes ? ` · ${formatSize(r.download.sizeBytes)}` : ''}
+                        </a>
+                      ) : null}
+                      <a class="back-link" href={r.htmlUrl} target="_blank" rel="noopener">
+                        <Icon name="github" /> On GitHub
+                      </a>
+                      {r.checksumsUrl && (
+                        <a class="back-link" href={r.checksumsUrl}>
+                          <Icon name="shield" /> SHA256SUMS.txt
+                        </a>
+                      )}
+                      <a class="back-link" href={ROUTES.verify}>
+                        <Icon name="shield" /> How to verify
+                      </a>
+                    </div>
+
+                    {r.download?.sha256 && (
+                      <p class="checksum">SHA-256 · {r.download.sha256}</p>
+                    )}
+                  </article>
+                );
+              })}
             </div>
           ) : (
             <div class="changelog">
               <article class="changelog-item">
                 <div class="rel-top">
-                  <div class="tag-row"><span class="ver">Coming soon</span></div>
-                  <span class="rel-date">no public build yet</span>
+                  <div class="tag-row">
+                    <span class="ver">{data.status === 'error' ? 'Unavailable' : 'Not released yet'}</span>
+                  </div>
                 </div>
-                <p class="notes" style="margin-top:14px;">
-                  No releases have been published yet. When the first build is
-                  tagged on GitHub, it will appear here automatically — version,
-                  notes, download, and checksum, with no manual updates.
+                <p class="notes cl-notes">
+                  {data.status === 'error'
+                    ? "GitHub didn't answer when this page was built, so the list is empty here. The releases are still on GitHub."
+                    : 'No release has been published yet. When one is, the next build of this site lists it here with its notes and checksum.'}
                 </p>
                 <div class="cl-meta">
-                  <a class="btn" href={releasesPage} target="_blank" rel="noopener">
-                    <Icon name="github" /> Watch releases on GitHub
+                  <a class="btn" href={LINKS.githubReleases} target="_blank" rel="noopener">
+                    <Icon name="github" /> Releases on GitHub
                   </a>
                 </div>
               </article>

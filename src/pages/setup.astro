@@ -7,7 +7,7 @@ import { LINKS, ROUTES } from '../lib/site';
 import { getReleases } from '../lib/github';
 
 const data = await getReleases();
-const dl = data.latest?.download ?? null;
+const dl = data.stable?.download ?? null;
 const spotifyDashboard = 'https://developer.spotify.com/dashboard';
 
 const description =
@@ -195,7 +195,7 @@ const verifyCmdHtml = `<span class="tok-comment"># PowerShell — run this in th
                 <p>
                   Compare it to the value above (the check is case-insensitive). The
                   same digest is shown on the
-                  <a href={data.latest?.htmlUrl} target="_blank" rel="noopener">GitHub release</a>
+                  <a href={data.stable?.htmlUrl} target="_blank" rel="noopener">GitHub release</a>
                   and on the <a href={ROUTES.releases}>releases page</a>. If every
                   character matches, the download is authentic.
                 </p>

@@ -1,18 +1,21 @@
 # Showcase video
 
-The 22-second loop on the site, under the hero: a profile card showing a song
-from Apple Music, the song changing to one from Spotify, and a friend joining to
-listen along. It is a [HyperFrames](https://hyperframes.heygen.com) composition:
+The 22-second loop on the site, under the hero: the owner's Discord profile
+card showing a song from Spotify, the song changing to one from Apple Music, and
+a friend joining to listen along. It is a [HyperFrames](https://hyperframes.heygen.com) composition:
 one HTML file, `index.html`, animated with GSAP and rendered frame by frame in
 headless Chrome.
 
-1920 × 1080, 30 fps, 22.0 s, no audio. The songs, artists, people and covers are
-invented.
+1920 × 1080, 30 fps, 22.0 s, no audio. The profile (avatar, banner, names) is
+the owner's own; the songs are real Don Toliver tracks with their real covers and
+lengths; the friend, "mira", is invented.
 
 ## What is here
 
 - `index.html`: the composition (layout, the logo and the cards as inline SVG
   and HTML, and the timeline).
+- `assets/`: the avatar and banner, the two covers, and Discord's logos.
+  `assets/SOURCES.md` says where each came from.
 - `assets/fonts/`: Geist and Geist Mono, from the `geist` package, under the
   SIL Open Font License (`OFL.txt`).
 - `vendor/`: GSAP 3.15.0 and its CustomEase plugin, so a render makes no

@@ -202,21 +202,45 @@ const FLAGS = `EternalRichPresence [option | eternalrp:// link]
             <span class="copy"><code>{REDIRECT}</code><button type="button" class="copy-btn" data-copy={REDIRECT} hidden>Copy</button></span>
             <span class="walk-why">It has to be 127.0.0.1. Spotify doesn't accept “localhost”.</span>
           </li>
-          <li>Tick <strong>Web API</strong>, then click <strong>Save</strong>.</li>
+          <li>Where Spotify asks which APIs you'll use, tick <strong>Web API</strong>.</li>
           <li>
-            Open your new app's <strong>Settings</strong>. Copy the
-            <strong>Client ID</strong>: a long code Spotify shows you. Then copy the
-            <strong>Client Secret</strong>, the second code on the same page.
+            Tick the box that says you agree to Spotify's
+            <strong>Developer Terms of Service</strong>.
+          </li>
+          <li>
+            Click <strong>Save</strong> at the bottom of the form.
+            <span class="walk-why">Some versions of the page call it Create.</span>
+          </li>
+          <li>
+            Spotify opens your new app. Click <strong>Settings</strong>. Copy the
+            <strong>Client ID</strong>: a long code Spotify shows you.
+            <span class="walk-why">If you land on the dashboard instead, click your app's name first.</span>
+          </li>
+          <li>
+            On the same page, click <strong>View client secret</strong>, then copy
+            the <strong>Client Secret</strong>, the second long code.
           </li>
           <li>
             Right-click the {SITE.name} icon by the clock and choose
-            <strong>Dev</strong>, then <strong>Open Setup</strong>.
+            <strong>Dev</strong>, then <strong>Open Setup</strong>. A setup window
+            opens.
           </li>
           <li>
-            Paste the Client ID into <strong>Spotify Client ID</strong> and the
-            Client Secret into <strong>Spotify Client Secret</strong>. Check that
-            <strong>Spotify Redirect URI</strong> shows the same address as in
-            step 3, then click <strong>Save &amp; Launch</strong>. The app restarts.
+            Leave the Discord boxes at the top as they are. In the
+            <strong>Spotify (optional)</strong> part, paste the Client ID into
+            <strong>Spotify Client ID</strong> and the Client Secret into
+            <strong>Spotify Client Secret</strong>.
+            <span class="walk-why">
+              The secret shows as dots; tick <strong>Show Spotify Client Secret</strong>
+              to check it. <strong>Spotify Redirect URI</strong> should show the
+              address from step 3. If it's empty, leave it: the app uses that
+              address.
+            </span>
+          </li>
+          <li>Click <strong>Save &amp; Launch</strong>.</li>
+          <li>
+            A box says <strong>Settings Saved</strong>. Click <strong>OK</strong>,
+            and the app restarts.
           </li>
           <li>
             Your browser opens a Spotify page asking for permission. Approve it.

@@ -1,0 +1,47 @@
+/**
+ * What each release's file is, and the plain set-up steps for older builds,
+ * so /download, /setup and /releases describe a release the same way and only
+ * point at set-up steps that exist.
+ */
+import { historyFile } from './github.ts';
+import type { Release, ReleaseAsset, ReleasesData } from './github.ts';
+
+/**
+ * Plain set-up steps for older builds that come as an archive, keyed by the
+ * archive's file name. Written from the archive's real contents (listed, not
+ * guessed): EternalRichPresence.v1.0.0.beta.rar holds EternalRichPresence.exe
+ * and Apple_Music_Icon.png at its top level.
+ */
+const ARCHIVE_STEPS: Record<string, string[]> = {
+  // Checked against the v1.0.0-beta source: on first run it writes config.py
+  // with CLIENT_ID = "YOUR_DISCORD_CLIENT_ID", shows a message and quits; it
+  // reads iTunes or the Apple Music app and needs the Discord desktop app.
+  'EternalRichPresence.v1.0.0.beta.rar': [
+    'Windows 10 needs an app such as <a href="https://www.7-zip.org/" target="_blank" rel="noopener">7-Zip</a> (free) to open a .rar file. Recent versions of Windows 11 can open it themselves.',
+    'Unpack it into a folder of its own. You get two files, <b>EternalRichPresence.exe</b> and <b>Apple_Music_Icon.png</b>. Keep them together.',
+    'Run EternalRichPresence.exe. The first time, it shows a message, makes a file called <b>config.py</b> next to itself, and closes.',
+    'This version needs a Discord application of your own. In the <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Discord Developer Portal</a>, click <b>New Application</b>, give it any name and create it. Discord shows that name on your profile.',
+    'On the application&#39;s <b>General Information</b> page, copy the <b>Application ID</b>.',
+    'Open config.py in Notepad. In the line <span class="inline-code">CLIENT_ID = &quot;YOUR_DISCORD_CLIENT_ID&quot;</span>, replace YOUR_DISCORD_CLIENT_ID with the Application ID, keeping the quotes around it. Save the file.',
+    'Open the Discord app on this PC (not Discord in a web browser), then play a song in Apple Music or iTunes.',
+    'Run EternalRichPresence.exe again. Its icon appears by the clock, and within a few seconds your Discord profile shows the song and the artist.',
+  ],
+};
+
+/**
+ * The set-up steps /releases shows for this release, or null. Only an older
+ * build offered as an archive we have checked has any.
+ */
+export function setupSteps(r: Release, data: ReleasesData): string[] | null {
+  const file = historyFile(r, data);
+  if (file === null || file !== r.archive) return null;
+  return ARCHIVE_STEPS[file.name] ?? null;
+}
+
+/** An archive to unpack, a single app file, or neither (no file we offer). */
+export function fileKind(file: ReleaseAsset | null): 'archive' | 'app' | null {
+  if (!file) return null;
+  if (/\.(zip|7z|rar)$/i.test(file.name)) return 'archive';
+  if (/\.exe$/i.test(file.name)) return 'app';
+  return null;
+}

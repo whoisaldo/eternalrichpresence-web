@@ -4,6 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { historyFile, isStableTag, loadReleases } from '../src/lib/github.ts';
+import { fileKind, setupSteps } from '../src/lib/setup-steps.ts';
 
 const fixture = (name) => fileURLToPath(new URL(`./fixtures/${name}.json`, import.meta.url));
 
@@ -160,4 +161,26 @@ test('tag parsing: any pre-release part is not stable; build metadata is ignored
     '',
   ])
     assert.ok(!isStableTag(t), t);
+});
+
+test('the early test version is described by its own file, with steps only where they exist', async () => {
+  const beta = await load('beta-only');
+  assert.equal(fileKind(historyFile(beta.releases[0], beta)), 'archive');
+  const steps = setupSteps(beta.releases[0], beta);
+  assert.ok(steps, 'the beta archive has set-up steps on /releases');
+  const text = steps.join(' ');
+  assert.match(text, /Application ID/);
+  assert.match(text, /General Information/);
+  assert.match(text, /YOUR_DISCORD_CLIENT_ID/);
+  assert.doesNotMatch(text, /Client ID/, "Discord's portal calls it the Application ID");
+
+  const rc = await load('rc-build-metadata');
+  assert.equal(rc.status, 'prerelease-only');
+  const [newest, older] = rc.releases;
+  assert.equal(fileKind(historyFile(newest, rc)), 'app', 'an rc with an exe is not an archive');
+  assert.equal(setupSteps(newest, rc), null, 'no set-up steps to link to for the rc');
+  assert.ok(setupSteps(older, rc), 'the beta below it keeps its steps');
+
+  const stable = await load('stable');
+  assert.equal(setupSteps(stable.stable, stable), null, 'the current release uses the setup guide');
 });

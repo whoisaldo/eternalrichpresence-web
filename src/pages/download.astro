@@ -4,7 +4,8 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
 import { LINKS, ROUTES, SITE } from '../lib/site';
-import { formatSize, getReleases } from '../lib/github';
+import { formatSize, getReleases, historyFile } from '../lib/github';
+import { fileKind, setupSteps } from '../lib/setup-steps';
 
 // The release states (stable, stable without the exe, pre-releases only,
 // none, GitHub unreachable) show up only in the version line and the tile.
@@ -12,6 +13,18 @@ const data = await getReleases();
 const stable = data.stable;
 const dl = data.download;
 const newestPre = data.status === 'prerelease-only' ? data.releases[0] : null;
+// Describe the early test version by the file it actually comes as, and link
+// to set-up steps only when /releases has them for that release.
+const preKind = newestPre ? fileKind(historyFile(newestPre, data)) : null;
+const preSteps = newestPre ? setupSteps(newestPre, data) : null;
+const preWhat =
+  preKind === 'archive'
+    ? preSteps
+      ? 'an archive you unpack and set up by hand'
+      : 'an archive you unpack'
+    : preKind === 'app'
+      ? 'a single app file'
+      : null;
 const fileName = dl?.name ?? 'EternalRichPresence.exe';
 const ext = fileName.includes('.') ? fileName.slice(fileName.lastIndexOf('.')) : '.exe';
 // Non-breaking space so "32.6 MB" never splits across lines.
@@ -109,20 +122,20 @@ const SOURCE = [
             href={newestPre.htmlUrl}
             target="_blank"
             rel="noopener"
-            aria-label={`${newestPre.tag}, an early test version. It comes as an archive you unpack and set up by hand. Its notes on GitHub.`}
+            aria-label={`${newestPre.tag}, an early test version${preWhat ? `: ${preWhat}` : ''}. Its notes on GitHub.`}
           >
             <span class="dlp-text">
               <span class="dlp-name">{newestPre.tag}</span>
               <span class="dlp-sub">
-                Early test version: an archive you unpack and set up by hand. Its
-                notes on GitHub <span aria-hidden="true">↗</span>
+                Early test version{preWhat ? `: ${preWhat}` : ''}. Its notes on
+                GitHub <span aria-hidden="true">↗</span>
               </span>
             </span>
           </a>
         )
       }
       {
-        newestPre && (
+        newestPre && preSteps && (
           <p class="dlp-note dlp-tile-note">
             <a href={`${ROUTES.releases}#${newestPre.id}`}>How to set up the early test version</a>
           </p>

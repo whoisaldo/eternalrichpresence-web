@@ -14,4 +14,8 @@ export default defineConfig({
   },
   integrations: [sitemap()],
   devToolbar: { enabled: false },
+  // Astro 7 defaults to JSX whitespace rules, which drop the space at every
+  // line break between text and an inline element ("from the<a>releases").
+  // `true` is the lossless compression Astro 5 used.
+  compressHTML: true,
 });

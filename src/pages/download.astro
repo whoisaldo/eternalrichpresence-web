@@ -97,12 +97,12 @@ const SOURCE = [
             href={LINKS.githubReleases}
             target="_blank"
             rel="noopener"
-            aria-label={`Get ${SITE.name} for Windows on GitHub. This page couldn't check the newest version.`}
+            aria-label={`Get ${SITE.name} 2.0 or later for Windows on GitHub. This page couldn't check the newest version.`}
           >
             <span class="dlp-icon"><img src="/logo.svg" width="36" height="36" alt="" /></span>
             <span class="dlp-text">
               <span class="dlp-name">Download for Windows</span>
-              <span class="dlp-sub">Couldn't check the newest version. Check releases on GitHub <span aria-hidden="true">↗</span></span>
+              <span class="dlp-sub">Couldn't check the newest version. Look for 2.0 or later on GitHub <span aria-hidden="true">↗</span></span>
             </span>
           </a>
         ) : (
@@ -148,6 +148,14 @@ const SOURCE = [
       {
         (data.status === 'prerelease-only' || data.status === 'none') && (
           <p class="dlp-intro">When 2.0 is out, this is all you'll do.</p>
+        )
+      }
+      {
+        data.status === 'error' && (
+          <p class="dlp-intro">
+            These steps are for version 2.0 and later. An earlier test version
+            works differently.
+          </p>
         )
       }
       {

@@ -9,7 +9,7 @@ export const SITE = {
   shortName: 'EternalRichPresence',
   tagline: "What you're listening to, live on Discord.",
   description:
-    'EternalRichPresence mirrors Apple Music and Spotify to your Discord profile — real cover art, accurate progress, and Listen Along. A lightweight Windows tray app that stays out of your way.',
+    "EternalRichPresence shows the song you're playing in Apple Music or Spotify on your Discord profile, with cover art, a progress bar and Listen Along. A free, open-source Windows tray app.",
   author: 'whoisaldo',
   /** Production origin — also set as `site` in astro.config.mjs for absolute URLs. */
   origin: 'https://eternalrichpresence.dev',

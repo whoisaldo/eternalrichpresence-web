@@ -167,7 +167,7 @@ footer { border-top: 1px solid var(--line); padding: 40px 0; }
 /* Active nav link state. */
 .nav-links a[aria-current="page"] { color: var(--text); }
 
-/* Brand mark: public/favicon.svg, a copy of brand/logo.svg with its own tile. */
+/* Brand mark: public/logo.svg, a copy of brand/logo.svg with its own tile. */
 .brand-mark { display: block; }
 
 /* Page header used on /releases and /setup. */

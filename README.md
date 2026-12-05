@@ -67,14 +67,16 @@ The logo has two sources:
 `npm run gen:assets` derives everything else with
 [`@resvg/resvg-js`](https://github.com/yisibl/resvg-js):
 
-- `public/favicon.svg` — a copy of `brand/logo.svg` (also the nav mark)
-- `public/favicon.ico` — 16 and 32 px from the small mark, 48 px from the full one
+- `public/logo.svg` — a copy of `brand/logo.svg` (the nav mark)
+- `public/favicon.svg` — a copy of `brand/logo-small.svg` (the tab icon)
+- `public/favicon.ico` — 16, 32 and 48 px from the small mark
 - `public/apple-touch-icon.png` (180), `public/icon-192.png`, `public/icon-512.png`
 - `public/og.png` (1200×630) — the Open Graph / Twitter card
 
 To change the logo, replace the two SVGs and run `npm run gen:assets`. The
 generated files are committed, so a normal build never runs the script. The
-first run downloads two OFL fonts into `scripts/fonts/` (gitignored).
+first run downloads two static OFL fonts from Fontsource into `scripts/fonts/`
+(gitignored).
 
 ## Project layout
 

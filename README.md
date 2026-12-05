@@ -19,10 +19,11 @@ runtime, deploys anywhere (target: Vercel).
 
 These data sources are fetched in Astro frontmatter at **build time**:
 
-- **Apple Music chart** — the hero card's rotation set comes from the
-  [Apple "Most Played" RSS feed](https://rss.marketingtools.apple.com/api/v2/us/music/most-played/25/songs.json).
-  The client only cycles the embedded set visually (no audio). Falls back to a
-  hardcoded set if the fetch fails. See `src/lib/apple.ts`.
+- **Apple Music chart** — the hero card's song and the cover-art card's song
+  are the top two of the
+  [Apple "Most Played" RSS feed](https://rss.marketingtools.apple.com/api/v2/us/music/most-played/10/songs.json).
+  Nothing changes while the page is open. Falls back to a hardcoded set if the
+  fetch fails. See `src/lib/apple.ts`.
 - **GitHub Releases** — version, notes, download asset, and the SHA-256 checksum
   are read from the [Releases API](https://api.github.com/repos/sidebandstudio/Eternal-Rich-Presence/releases),
   once per build. Only a stable release is offered as the download: a release

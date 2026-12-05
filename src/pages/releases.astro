@@ -43,6 +43,9 @@ const description =
                 const isCurrent = r === data.stable && data.status === 'stable';
                 // The current release: only its exe. Older builds: exe or archive.
                 const file = historyFile(r, data);
+                // Only the exe has a published checksum to compare with;
+                // older builds' archives don't, so they get no verify link.
+                const verifiable = file !== null && file === r.download && Boolean(file.sha256 || r.checksumsUrl);
                 return (
                   <article class="changelog-item" id={r.id}>
                     <div class="rel-top">
@@ -84,9 +87,11 @@ const description =
                           <Icon name="shield" /> SHA256SUMS.txt
                         </a>
                       )}
-                      <a class="back-link" href={ROUTES.verify}>
-                        <Icon name="shield" /> How to verify
-                      </a>
+                      {verifiable && file && (
+                        <a class="back-link" href={ROUTES.verify}>
+                          <Icon name="shield" /> How to verify {file.name}
+                        </a>
+                      )}
                     </div>
 
                     {file?.sha256 && <p class="checksum">SHA-256 · {file.sha256}</p>}

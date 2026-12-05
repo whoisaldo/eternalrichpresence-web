@@ -423,6 +423,15 @@ main > .page-hero:last-child { padding-bottom: clamp(80px, 9vw, 128px); }
   .cover { width: 76px; height: 76px; }
   .status-dot { width: 52px; height: 52px; right: -14px; bottom: -26px; }
 }
+@media (max-width: 400px) {
+  .nav-in { gap: 10px; }
+  .brand { gap: 8px; font-size: 0.9375rem; }
+  .brand-mark { width: 28px; height: 28px; }
+  .nav-links .btn { margin-left: 0; padding: 0 12px; }
+}
+@media (max-width: 340px) {
+  .nav-links .btn svg { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .bar-fill, .live { animation: none !important; }

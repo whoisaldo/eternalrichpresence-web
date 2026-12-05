@@ -209,10 +209,13 @@ test("today's beta, not flagged pre-release on GitHub, is still only an early te
   assert.ok(setupSteps(beta, d), '/download and /setup link to its steps');
 });
 
-test("the beta's steps say it only sees iTunes when iTunes is installed", async () => {
+test("the beta's steps promise a result only on a PC without iTunes", async () => {
   const d = await load('beta-only');
-  const text = setupSteps(d.releases[0], d).join(' ');
-  assert.match(text, /If iTunes is on this PC, play it in iTunes/);
-  assert.match(text, /only sees what iTunes plays/);
+  const steps = setupSteps(d.releases[0], d);
+  assert.match(steps[0], /does not have iTunes installed/, 'the limit comes before the steps');
+  assert.match(steps[0], /Version 2\.0 fixes this/);
+  const text = steps.join(' ');
+  assert.match(text, /play a song in the Apple Music app/);
+  assert.doesNotMatch(text, /play it in iTunes/, 'reading iTunes is unreliable in the beta');
   assert.doesNotMatch(text, /Apple Music or iTunes/, 'the beta never checks both');
 });

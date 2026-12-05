@@ -27,11 +27,10 @@ const sourceCmdHtml = `git clone ${LINKS.github}.git\ncd Eternal-Rich-Presence\n
   <Nav active="setup" downloadHref={ROUTES.releases} />
   <main id="main">
     <header class="page-hero">
-      <div class="hero-bg"><div class="red1"></div><div class="scrim2"></div></div>
-      <div class="wrap hero-in">
+      <div class="wrap">
         <a class="back-link" href={ROUTES.home}><Icon name="arrow-left" /> Back to home</a>
-        <span class="eyebrow" style="margin-top:18px;display:block;">Setup</span>
-        <h1>Setup guide</h1>
+        <span class="eyebrow">Setup</span>
+        <h1>Setup guide.</h1>
         <p class="lede">
           Run the exe and play a song. There is no installer and nothing to set
           up for Discord. Spotify is optional and takes a few more steps.
@@ -39,7 +38,7 @@ const sourceCmdHtml = `git clone ${LINKS.github}.git\ncd Eternal-Rich-Presence\n
       </div>
     </header>
 
-    <section style="padding-top:24px;">
+    <section class="page-body">
       <div class="wrap">
         {
           !stable && (
@@ -68,7 +67,7 @@ const sourceCmdHtml = `git clone ${LINKS.github}.git\ncd Eternal-Rich-Presence\n
           </ul>
         </div>
 
-        <ol class="guide" style="list-style:none;padding:0;">
+        <ol class="guide">
           <li class="guide-step">
             <span class="gn">1</span>
             <div>
@@ -193,13 +192,11 @@ const sourceCmdHtml = `git clone ${LINKS.github}.git\ncd Eternal-Rich-Presence\n
       </div>
     </section>
 
-    <hr class="divider" />
-
-    <section id="troubleshooting">
+    <section id="troubleshooting" class="page-section">
       <div class="wrap">
         <div class="sec-head">
           <span class="eyebrow">Troubleshooting</span>
-          <h2>When the status doesn't show</h2>
+          <h2>When the status doesn't show.</h2>
         </div>
         <div class="prose">
           <ul>
@@ -235,9 +232,7 @@ const sourceCmdHtml = `git clone ${LINKS.github}.git\ncd Eternal-Rich-Presence\n
       </div>
     </section>
 
-    <hr class="divider" />
-
-    <section id="smartscreen">
+    <section id="smartscreen" class="page-section">
       <div class="wrap">
         <div class="sec-head">
           <span class="eyebrow">Checking your download</span>

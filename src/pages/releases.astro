@@ -15,11 +15,10 @@ const description =
   <Nav active="releases" />
   <main id="main">
     <header class="page-hero">
-      <div class="hero-bg"><div class="red1"></div><div class="scrim2"></div></div>
-      <div class="wrap hero-in">
+      <div class="wrap">
         <a class="back-link" href={ROUTES.home}><Icon name="arrow-left" /> Back to home</a>
-        <span class="eyebrow" style="margin-top:18px;display:block;">Changelog</span>
-        <h1>Releases</h1>
+        <span class="eyebrow">Changelog</span>
+        <h1>Releases.</h1>
         <p class="lede">
           Every published build, newest first, as listed on GitHub Releases when
           this site was last built.
@@ -29,7 +28,7 @@ const description =
       </div>
     </header>
 
-    <section style="padding-top:32px;">
+    <section class="page-body page-section">
       <div class="wrap">
         {
           data.status === 'prerelease-only' && (
@@ -77,7 +76,7 @@ const description =
 
                     <div class="cl-meta">
                       {r.download ? (
-                        <a class={`btn ${isCurrent ? 'btn-primary ' : ''}cl-download`} href={r.download.url}>
+                        <a class={`btn btn-sm ${isCurrent ? 'btn-primary' : 'btn-secondary'}`} href={r.download.url}>
                           <Icon name="download-arrow" /> Download {r.download.name}
                           {r.download.sizeBytes ? ` · ${formatSize(r.download.sizeBytes)}` : ''}
                         </a>
@@ -116,7 +115,7 @@ const description =
                     : 'No release has been published yet. When one is, the next build of this site lists it here with its notes and checksum.'}
                 </p>
                 <div class="cl-meta">
-                  <a class="btn" href={LINKS.githubReleases} target="_blank" rel="noopener">
+                  <a class="btn btn-secondary btn-sm" href={LINKS.githubReleases} target="_blank" rel="noopener">
                     <Icon name="github" /> Releases on GitHub
                   </a>
                 </div>

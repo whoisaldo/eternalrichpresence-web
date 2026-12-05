@@ -21,7 +21,7 @@ const newestPre = data.status === 'prerelease-only' ? data.releases[0] : null;
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Downloads</span>
-      <h2>Download for Windows</h2>
+      <h2>Download for Windows.</h2>
       <p>
         One portable <span class="inline-code">.exe</span> for Windows 10 or
         later. The version, notes and file below come from GitHub Releases and
@@ -30,7 +30,7 @@ const newestPre = data.status === 'prerelease-only' ? data.releases[0] : null;
     </div>
 
     <div class="release">
-      <div class="rel-card">
+      <div class="card rel-card">
         {
           stable ? (
             <>
@@ -91,10 +91,10 @@ const newestPre = data.status === 'prerelease-only' ? data.releases[0] : null;
                   hear when the stable release is published.
                 </p>
                 <div class="cta-row cta-row-tight">
-                  <a class="btn" href={LINKS.githubReleases} target="_blank" rel="noopener">
+                  <a class="btn btn-secondary btn-sm" href={LINKS.githubReleases} target="_blank" rel="noopener">
                     <Icon name="github" /> Releases on GitHub
                   </a>
-                  <a class="btn" href={`${ROUTES.releases}#${newestPre.id}`}>
+                  <a class="btn btn-secondary btn-sm" href={`${ROUTES.releases}#${newestPre.id}`}>
                     About {newestPre.tag}
                   </a>
                 </div>
@@ -112,7 +112,7 @@ const newestPre = data.status === 'prerelease-only' ? data.releases[0] : null;
                   When the first version is published on GitHub, the next build
                   of this site will show it here with its notes and checksum.
                 </p>
-                <a class="btn" href={LINKS.githubReleases} target="_blank" rel="noopener">
+                <a class="btn btn-secondary btn-sm" href={LINKS.githubReleases} target="_blank" rel="noopener">
                   Watch releases on GitHub <Icon name="arrow-right" />
                 </a>
               </div>
@@ -128,7 +128,7 @@ const newestPre = data.status === 'prerelease-only' ? data.releases[0] : null;
                   GitHub didn't answer when this page was built. The downloads
                   are still on GitHub.
                 </p>
-                <a class="btn" href={LINKS.githubReleases} target="_blank" rel="noopener">
+                <a class="btn btn-secondary btn-sm" href={LINKS.githubReleases} target="_blank" rel="noopener">
                   Releases on GitHub <Icon name="arrow-right" />
                 </a>
               </div>
@@ -137,19 +137,17 @@ const newestPre = data.status === 'prerelease-only' ? data.releases[0] : null;
         }
       </div>
 
-      <div>
-        <div class="sec-head" style="margin-bottom:24px;">
-          <h2 style="font-size:24px;">Where the download comes from</h2>
-          <p>
+      <div class="card rel-side">
+        <h3>Where the download comes from</h3>
+        <p>
             New versions are built from the public source by GitHub Actions when
             a version is tagged, and published on the project's GitHub Releases
             page. This site links to those files; it doesn't host its own copies.
-          </p>
-        </div>
-        <ul class="rel-list" style="gap:14px;">
+        </p>
+        <ul class="rel-list">
           <li>
-            <Icon name="check" /> Every version stays on the{' '}
-            <a href={ROUTES.releases} style="color:var(--accent);text-decoration:underline;">releases page</a>
+            <Icon name="check" />
+            <span>Every version stays on the <a href={ROUTES.releases}>releases page</a></span>
           </li>
           <li><Icon name="check" /> Release notes come from the changelog in the repository</li>
           <li><Icon name="check" /> Each release lists a SHA-256 checksum you can check the file against</li>

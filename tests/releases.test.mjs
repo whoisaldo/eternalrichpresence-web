@@ -3,7 +3,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { isStableTag, loadReleases } from '../src/lib/github.ts';
+import { historyFile, isStableTag, loadReleases } from '../src/lib/github.ts';
 
 const fixture = (name) => fileURLToPath(new URL(`./fixtures/${name}.json`, import.meta.url));
 
@@ -61,6 +61,29 @@ test('no releases at all', async () => {
 test('a malformed response is an error, not "no releases"', async () => {
   assert.equal((await load('malformed')).status, 'error');
   assert.equal((await load('malformed-entries')).status, 'error');
+});
+
+test('one malformed record means error, not the next release down', async () => {
+  const d = await load('malformed-newer-record');
+  assert.equal(d.status, 'error');
+  assert.equal(d.download, null);
+  assert.equal(d.stable, null);
+});
+
+test('an exe asset with an empty URL means error, never a broken button', async () => {
+  const d = await load('exe-empty-url');
+  assert.equal(d.status, 'error');
+  assert.equal(d.download, null);
+});
+
+test('/releases never offers a substitute for the current exe', async () => {
+  const d = await load('stable-without-exe');
+  const [current, older] = d.releases;
+  assert.equal(current, d.stable);
+  assert.equal(historyFile(current, d), null, 'the 2.0.0 zip must not stand in for the exe');
+  assert.equal(historyFile(older, d).name, 'EternalRichPresence.v1.0.0.beta.rar');
+  const ok = await load('stable');
+  assert.equal(historyFile(ok.stable, ok).name, 'EternalRichPresence.exe');
 });
 
 test('a 429 from GitHub is an error, not "no releases"', async () => {

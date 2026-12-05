@@ -7,8 +7,8 @@
  * (build metadata is ignored) and that GitHub doesn't flag as a pre-release.
  * A tag that doesn't parse is never stable. The download is only ever an
  * asset named exactly EternalRichPresence.exe on that release; without it the
- * status is `no-download`. A failed, rate-limited or malformed fetch is
- * `error`, never "no releases".
+ * status is `no-download`. A failed or rate-limited fetch, or a response with
+ * even one malformed release or asset, is `error`, never "no releases".
  */
 import { readFile } from 'node:fs/promises';
 import { marked } from 'marked';
@@ -113,7 +113,7 @@ const APP_EXE = 'EternalRichPresence.exe';
 const CHECKSUMS_FILE = /^SHA256SUMS(\.txt)?$/i;
 
 function toAsset(chosen: GhAsset | undefined): ReleaseAsset | null {
-  if (!chosen || typeof chosen.browser_download_url !== 'string') return null;
+  if (!chosen) return null;
   return {
     name: chosen.name,
     url: chosen.browser_download_url,
@@ -153,7 +153,7 @@ function fmtFull(iso: string): string {
 
 function normalize(r: GhRelease): Release {
   const iso = r.published_at || r.created_at;
-  const assets = Array.isArray(r.assets) ? r.assets.filter((a) => a && typeof a.name === 'string') : [];
+  const assets = r.assets;
   return {
     tag: r.tag_name,
     name: (r.name && r.name.trim()) || r.tag_name,
@@ -187,22 +187,60 @@ async function getJson(url: string): Promise<unknown> {
   return res.json();
 }
 
-/** A usable release entry: an object with a tag, a page and a date. */
+const DOWNLOAD_HOSTS = new Set(['github.com', 'objects.githubusercontent.com']);
+
+/** An https URL on github.com (or GitHub's download host, for assets). */
+function isGitHubUrl(u: unknown, hosts: Set<string>): boolean {
+  if (typeof u !== 'string') return false;
+  try {
+    const url = new URL(u);
+    return url.protocol === 'https:' && hosts.has(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** An asset with a name, an https GitHub download URL and a positive size. */
+function isAsset(a: unknown): a is GhAsset {
+  if (!a || typeof a !== 'object') return false;
+  const o = a as Partial<GhAsset>;
+  return (
+    typeof o.name === 'string' &&
+    o.name.trim() !== '' &&
+    isGitHubUrl(o.browser_download_url, DOWNLOAD_HOSTS) &&
+    typeof o.size === 'number' &&
+    Number.isInteger(o.size) &&
+    o.size > 0 &&
+    (o.digest === undefined || o.digest === null || typeof o.digest === 'string')
+  );
+}
+
+/** A complete release record whose every asset is valid too. */
 function isRelease(r: unknown): r is GhRelease {
   if (!r || typeof r !== 'object') return false;
   const o = r as Partial<GhRelease>;
   return (
     typeof o.tag_name === 'string' &&
-    typeof o.html_url === 'string' &&
-    !Number.isNaN(new Date(o.published_at || o.created_at || '').getTime())
+    o.tag_name.trim() !== '' &&
+    isGitHubUrl(o.html_url, new Set(['github.com'])) &&
+    typeof o.draft === 'boolean' &&
+    typeof o.prerelease === 'boolean' &&
+    (o.body === undefined || o.body === null || typeof o.body === 'string') &&
+    (o.name === undefined || o.name === null || typeof o.name === 'string') &&
+    !Number.isNaN(new Date(o.published_at || o.created_at || '').getTime()) &&
+    Array.isArray(o.assets) &&
+    o.assets.every(isAsset)
   );
 }
 
 /** Turn a GitHub releases API response into the site's release data. */
 export function releasesFromJson(json: unknown): ReleasesData {
   if (!Array.isArray(json)) throw new Error('Unexpected releases payload');
-  const releases = json
-    .filter(isRelease)
+  // One bad record means the response can't be trusted: choosing among the
+  // rest could promote an older release over a newer one we couldn't read.
+  const bad = json.findIndex((r) => !isRelease(r));
+  if (bad !== -1) throw new Error(`Malformed release record at index ${bad}`);
+  const releases = (json as GhRelease[])
     .filter((r) => !r.draft)
     .sort(
       (a, b) =>
@@ -210,9 +248,6 @@ export function releasesFromJson(json: unknown): ReleasesData {
         new Date(a.published_at || a.created_at).getTime(),
     )
     .map(normalize);
-  if (json.length > 0 && releases.length === 0 && json.some((r) => !isRelease(r))) {
-    throw new Error('Releases payload has no usable entries');
-  }
   const stable = releases.find((r) => !r.prerelease) ?? null;
   const download = stable?.download ?? null;
   const status: ReleasesStatus = stable
@@ -282,6 +317,16 @@ export function formatStars(n: number): string {
 /** Spoken star count for accessible names: "1 star", "1,234 stars". */
 export function starsPhrase(n: number): string {
   return `${n.toLocaleString('en-US')} ${n === 1 ? 'star' : 'stars'}`;
+}
+
+/**
+ * The file /releases offers for a release. The newest stable release gets
+ * only its EternalRichPresence.exe (or nothing, while that is pending), the
+ * same as /download; older releases may fall back to their archive.
+ */
+export function historyFile(r: Release, data: ReleasesData): ReleaseAsset | null {
+  if (r === data.stable) return r.download;
+  return r.download ?? r.archive;
 }
 
 /** Human-readable file size, e.g. "32.6 MB". */

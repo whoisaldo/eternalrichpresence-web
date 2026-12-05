@@ -304,3 +304,5 @@ footer { border-top: 1px solid var(--line); padding: 40px 0; }
 .step-optional { color: var(--muted); font-weight: 400; }
 .prose-callout { max-width: 44em; margin: 0 0 24px; }
 .prose ul + h3 { margin-top: 32px; }
+/* Long paths and URLs in inline code wrap instead of widening the page on phones. */
+.inline-code { overflow-wrap: anywhere; }

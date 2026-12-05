@@ -270,13 +270,33 @@ const FLAGS = `EternalRichPresence [option | eternalrp:// link]
             themselves. Nothing keeps the two of you in step afterwards.
           </li>
           <li>
-            <strong>Hide album covers.</strong> In <strong>Settings</strong>, untick
-            <strong>Show Album Art</strong>. Discord then shows the app's icon.
-          </li>
-          <li>
             <strong>Take a break.</strong> <strong>Pause</strong> in the tray menu
             stops sharing until you resume. <strong>Exit</strong> clears your
             status and quits.
+          </li>
+        </ul>
+
+        <h3 class="shared-head" id="what-gets-shared">What gets shared</h3>
+        <ul class="checks">
+          <li>
+            <strong>Join requests are accepted for you.</strong> When someone clicks
+            <strong>Join</strong> on your status, the app says yes, and they get the
+            song, the artist and how far into it you are. To stop that, open
+            <strong>Settings</strong> in the tray menu and untick
+            <strong>Auto-Accept Join Requests</strong>.
+          </li>
+          <li>
+            <strong>Album covers.</strong> With <strong>Show Album Art</strong> on,
+            the app finds the song's cover online. If a cover has no public link,
+            the app uploads the picture to a public file host that deletes it after
+            24 hours. To stop that, untick <strong>Show Album Art</strong> in
+            <strong>Settings</strong>; Discord then shows the app's icon.
+          </li>
+          <li>
+            <strong>The log.</strong> The app keeps a log on your PC. It lists the
+            songs you played, songs you joined, and folder names that include your
+            Windows user name. It doesn't record who asked to join you. It stays on
+            your PC unless you send it to someone.
           </li>
         </ul>
       </div>
@@ -312,8 +332,10 @@ const FLAGS = `EternalRichPresence [option | eternalrp:// link]
               </li>
               <li>
                 Log: <span class="inline-code">%LOCALAPPDATA%\EternalRichPresence\eternalrp.log</span>,
-                or <strong>Dev &gt; Open Log File</strong>. It lists the songs you
-                played and who asked to join, so read it before you share it.
+                or <strong>Dev &gt; Open Log File</strong>. It holds the songs you
+                played, the titles of songs you joined, and file paths that include
+                your Windows user name; it leaves out who asked to join you. Read it
+                before you share it.
               </li>
               <li>
                 Spotify sign-in:

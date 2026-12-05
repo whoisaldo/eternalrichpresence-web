@@ -344,6 +344,8 @@ main > .page-hero:last-child { padding-bottom: clamp(80px, 9vw, 128px); }
 .checks li { position: relative; padding-left: 22px; color: var(--muted); font-size: 1rem; line-height: 1.6; }
 .checks li::before { content: ""; position: absolute; left: 2px; top: 0.62em; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
 .checks strong { color: var(--text); font-weight: 600; }
+.shared-head { margin-top: 48px; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; }
+.shared-head + .checks { margin-top: 16px; }
 .checks a, .walk a { color: var(--text); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 0.18em; }
 .checks a:hover, .walk a:hover { color: var(--green); text-decoration-color: var(--green); }
 .walk { list-style: none; counter-reset: walk; display: flex; flex-direction: column; gap: 12px; margin-top: 32px; max-width: 44em; }

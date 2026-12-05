@@ -5,11 +5,14 @@ import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
 import { LINKS, ROUTES, SITE } from '../lib/site';
 import { getReleases } from '../lib/github';
+import { setupSteps } from '../lib/setup-steps';
 
 const data = await getReleases();
 const stable = data.stable;
 const dl = data.download;
 const fileName = dl?.name ?? 'EternalRichPresence.exe';
+const newestPre = data.status === 'prerelease-only' ? data.releases[0] : null;
+const preSteps = newestPre ? setupSteps(newestPre, data) : null;
 
 const description =
   'Set up EternalRichPresence in three steps: download it, open it, play a song. Plus what to check if nothing shows up, and Spotify in about five minutes.';
@@ -71,11 +74,13 @@ const FLAGS = `EternalRichPresence [option | eternalrp:// link]
                 ) : (
                   <>
                     Version 2.0 isn't out yet, and this guide is for 2.0.
-                    {data.status === 'prerelease-only' && (
+                    {newestPre && (
                       <>
-                        {' '}The early test version on{' '}
-                        <a href={LINKS.githubReleases} target="_blank" rel="noopener">GitHub</a>{' '}
-                        works differently; its own page explains it.
+                        {' '}The early test version works differently.{' '}
+                        <a href={`${ROUTES.releases}#${newestPre.id}`}>
+                          {preSteps ? 'How to set it up' : 'Its notes'}
+                        </a>{' '}
+                        {preSteps ? 'is' : 'are'} on the releases page.
                       </>
                     )}
                   </>

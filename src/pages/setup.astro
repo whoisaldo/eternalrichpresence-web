@@ -291,16 +291,19 @@ const FLAGS = `EternalRichPresence [option | eternalrp:// link]
           </li>
           <li>
             <strong>Album covers.</strong> With <strong>Show Album Art</strong> on,
-            the app finds the song's cover online. If a cover has no public link,
-            the app uploads the picture to a public file host that deletes it after
-            24 hours. To stop that, untick <strong>Show Album Art</strong> in
+            the app finds the song's cover online. Only when your music app gives
+            the app the picture itself, and neither it nor Apple's catalogue has a
+            usable link to it, does the app upload the picture to a public file
+            host that deletes it after 24 hours. To stop that, untick <strong>Show Album Art</strong> in
             <strong>Settings</strong>; Discord then shows the app's icon.
           </li>
           <li>
             <strong>The log.</strong> The app keeps a log on your PC. It lists the
             songs you played, songs you joined, and folder names that include your
-            Windows user name. It doesn't record who asked to join you. It stays on
-            your PC unless you send it to someone.
+            Windows user name. It doesn't record who asked to join you. The app
+            never sends it anywhere. One exception: if the log had to be saved next
+            to the app, in a folder that OneDrive or another cloud service syncs,
+            that service uploads it like any other file there.
           </li>
         </ul>
       </div>

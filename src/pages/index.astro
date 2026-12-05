@@ -25,7 +25,7 @@ const [tracks, releases, stars] = await Promise.all([getChartTracks(), getReleas
     <Showcase />
     <DownloadStrip data={releases} />
     <Features track={tracks[1] ?? tracks[0]} />
-    <Setup />
+    <Setup status={releases.status} />
     <Contributing />
 
     <section class="band">

@@ -1,6 +1,12 @@
 ---
 import Icon from './Icon.astro';
 import { ROUTES } from '../lib/site';
+import type { ReleasesStatus } from '../lib/github';
+
+interface Props {
+  status: ReleasesStatus;
+}
+const { status } = Astro.props;
 ---
 
 <section id="setup">
@@ -8,7 +14,11 @@ import { ROUTES } from '../lib/site';
     <div class="sec-head">
       <span class="eyebrow">Setup</span>
       <h2>Running in three steps.</h2>
-      <p>No installer, and nothing to set up in Discord.</p>
+      <p>
+        {status === 'stable'
+          ? 'No installer, and nothing to set up in Discord.'
+          : 'From version 2.0: no installer, and nothing to set up in Discord.'}
+      </p>
     </div>
     <div class="bento steps">
       <article class="card">

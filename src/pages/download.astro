@@ -200,6 +200,13 @@ const SOURCE = [
         {
           dl?.sha256 ? (
             <p class="dlp-hash"><span>SHA-256</span> {dl.sha256}</p>
+          ) : dl && stable?.checksumsUrl ? (
+            <p>
+              Compare it with this release's{' '}
+              <a href={stable.checksumsUrl}>{stable.checksumsName}</a>.
+            </p>
+          ) : dl ? (
+            <p>This release has no published checksum to compare with.</p>
           ) : (
             <p>
               Releases from 2.0 on include a <span class="inline-code">SHA256SUMS.txt</span>{' '}

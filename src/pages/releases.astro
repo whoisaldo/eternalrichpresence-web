@@ -109,11 +109,11 @@ const description =
                             <p class="checksum">{exe.sha256}</p>
                           </>
                         ) : (
-                          <p>Compare the result with this release's SHA256SUMS.txt.</p>
+                          <p>Compare the result with this release's {r.checksumsName}.</p>
                         )}
                         {r.checksumsUrl && (
                           <p>
-                            <a href={r.checksumsUrl}>SHA256SUMS.txt for {r.tag}</a>
+                            <a href={r.checksumsUrl}>{r.checksumsName} for {r.tag}</a>
                           </p>
                         )}
                       </details>

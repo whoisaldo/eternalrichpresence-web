@@ -42,8 +42,10 @@ export interface Release {
   download: ReleaseAsset | null;
   /** For the history page only: an archive of an older build (.zip/.7z/.rar). */
   archive: ReleaseAsset | null;
-  /** URL of a SHA256SUMS.txt asset, when the release has one. */
+  /** URL of a SHA256SUMS(.txt) asset, when the release has one. */
   checksumsUrl: string | null;
+  /** That asset's file name as attached, e.g. "SHA256SUMS.txt" or "SHA256SUMS". */
+  checksumsName: string | null;
 }
 
 export type ReleasesStatus =
@@ -155,6 +157,7 @@ function fmtFull(iso: string): string {
 function normalize(r: GhRelease): Release {
   const iso = r.published_at || r.created_at;
   const assets = r.assets;
+  const sums = assets.find((a) => CHECKSUMS_FILE.test(a.name));
   return {
     tag: r.tag_name,
     name: (r.name && r.name.trim()) || r.tag_name,
@@ -167,10 +170,8 @@ function normalize(r: GhRelease): Release {
     htmlUrl: href(r.html_url),
     download: toAsset(assets.find((a) => a.name === APP_EXE)),
     archive: toAsset(assets.find((a) => /\.(zip|7z|rar)$/i.test(a.name))),
-    checksumsUrl: (() => {
-      const sums = assets.find((a) => CHECKSUMS_FILE.test(a.name));
-      return sums ? href(sums.browser_download_url) : null;
-    })(),
+    checksumsUrl: sums ? href(sums.browser_download_url) : null,
+    checksumsName: sums ? sums.name : null,
   };
 }
 

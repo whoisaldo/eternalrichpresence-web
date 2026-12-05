@@ -1,0 +1,24 @@
+[
+ {
+  "tag_name": "v2.0.0",
+  "name": "v2.0.0",
+  "published_at": "2026-12-01T00:00:00Z",
+  "created_at": "2026-12-01T00:00:00Z",
+  "draft": false,
+  "prerelease": false,
+  "body": "Notes for v2.0.0",
+  "html_url": "https://github.com/sidebandstudio/Eternal-Rich-Presence/releases/tag/v2.0.0",
+  "assets": [
+   {
+    "name": "SHA256SUMS",
+    "browser_download_url": "https://github.com/sidebandstudio/Eternal-Rich-Presence/releases/download/v2.0.0/SHA256SUMS",
+    "size": 120
+   },
+   {
+    "name": "EternalRichPresence.exe",
+    "browser_download_url": "https://github.com/sidebandstudio/Eternal-Rich-Presence/releases/download/v2.0.0/EternalRichPresence.exe",
+    "size": 23900000
+   }
+  ]
+ }
+]

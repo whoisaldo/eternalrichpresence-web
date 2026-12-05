@@ -184,3 +184,16 @@ test('the early test version is described by its own file, with steps only where
   const stable = await load('stable');
   assert.equal(setupSteps(stable.stable, stable), null, 'the current release uses the setup guide');
 });
+
+test('the checksum file is named as attached, with or without .txt', async () => {
+  const txt = await load('stable');
+  assert.equal(txt.stable.checksumsName, 'SHA256SUMS.txt');
+  const bare = await load('checksums-no-ext');
+  assert.equal(bare.status, 'stable');
+  assert.equal(bare.download.sha256, null);
+  assert.equal(bare.stable.checksumsName, 'SHA256SUMS');
+  assert.equal(
+    bare.stable.checksumsUrl,
+    'https://github.com/sidebandstudio/Eternal-Rich-Presence/releases/download/v2.0.0/SHA256SUMS',
+  );
+});

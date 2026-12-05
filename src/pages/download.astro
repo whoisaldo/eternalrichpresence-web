@@ -109,19 +109,39 @@ const SOURCE = [
             href={newestPre.htmlUrl}
             target="_blank"
             rel="noopener"
-            aria-label={`${newestPre.tag}, an early test version that works differently, on GitHub`}
+            aria-label={`${newestPre.tag}, an early test version. It comes as an archive you unpack and set up by hand. Its notes on GitHub.`}
           >
             <span class="dlp-text">
               <span class="dlp-name">{newestPre.tag}</span>
-              <span class="dlp-sub">Early test version · works differently <span aria-hidden="true">↗</span></span>
+              <span class="dlp-sub">
+                Early test version: an archive you unpack and set up by hand. Its
+                notes on GitHub <span aria-hidden="true">↗</span>
+              </span>
             </span>
           </a>
+        )
+      }
+      {
+        newestPre && (
+          <p class="dlp-note dlp-tile-note">
+            <a href={`${ROUTES.releases}#${newestPre.id}`}>How to set up the early test version</a>
+          </p>
         )
       }
     </div>
 
     <section class="dlp-sec" aria-labelledby="dlp-after">
       <h2 id="dlp-after">After it downloads</h2>
+      {
+        (data.status === 'prerelease-only' || data.status === 'none') && (
+          <p class="dlp-intro">When 2.0 is out, this is all you'll do.</p>
+        )
+      }
+      {
+        data.status === 'no-download' && (
+          <p class="dlp-intro">When the download is ready, this is all you'll do.</p>
+        )
+      }
       <ol class="dlp-steps">
         <li>
           <p>Open {SITE.name} from your Downloads folder.</p>

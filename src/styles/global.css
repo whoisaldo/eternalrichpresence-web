@@ -240,6 +240,8 @@ a.dlp-tile:hover { background: var(--raised); border-color: rgba(255, 255, 255, 
 .dlp-glyph { margin-left: auto; display: grid; place-items: center; color: var(--green); }
 .dlp-glyph svg { width: 22px; height: 22px; }
 .dlp-sec h2 { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
+.dlp-intro { margin: -4px 0 14px; font-size: 0.9375rem; color: var(--muted); }
+.dlp-tile-note { margin-top: 4px; }
 .dlp-steps { list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 14px; }
 .dlp-steps li { counter-increment: step; position: relative; padding-left: 38px; font-size: 0.9688rem; line-height: 1.55; }
 .dlp-steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 0.8125rem; font-weight: 600; color: var(--text); background: var(--raised); border: 1px solid var(--border-strong); }

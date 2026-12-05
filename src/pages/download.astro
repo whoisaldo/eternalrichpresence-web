@@ -6,11 +6,11 @@ import Icon from '../components/Icon.astro';
 import { LINKS, ROUTES, SITE } from '../lib/site';
 import { formatSize, getReleases } from '../lib/github';
 
-// The four release states (stable, pre-releases only, none, GitHub
-// unreachable) show up only in the version line and the Windows tile.
+// The release states (stable, stable without the exe, pre-releases only,
+// none, GitHub unreachable) show up only in the version line and the tile.
 const data = await getReleases();
 const stable = data.stable;
-const dl = stable?.download ?? null;
+const dl = data.download;
 const newestPre = data.status === 'prerelease-only' ? data.releases[0] : null;
 const fileName = dl?.name ?? 'EternalRichPresence.exe';
 const ext = fileName.includes('.') ? fileName.slice(fileName.lastIndexOf('.')) : '.exe';
@@ -46,7 +46,7 @@ const SOURCE = [
               Version {version} · <time datetime={stable.dateISO}>{stable.dateMonthYear}</time>
             </span>
           ) : data.status === 'error' ? (
-            <span>Couldn't check for the newest version</span>
+            <span>Couldn't reach GitHub to check the newest version</span>
           ) : (
             <span>2.0 isn't released yet</span>
           )
@@ -57,7 +57,7 @@ const SOURCE = [
 
     <div class="dlp-tiles">
       {
-        stable && dl ? (
+        dl ? (
           <a
             class="dlp-tile is-primary"
             href={dl.url}
@@ -71,31 +71,25 @@ const SOURCE = [
             <span class="dlp-glyph"><Icon name="download-arrow" /></span>
           </a>
         ) : stable ? (
-          <a
-            class="dlp-tile is-primary"
-            href={stable.htmlUrl}
-            target="_blank"
-            rel="noopener"
-            aria-label={`Get ${SITE.name} ${version} for Windows on GitHub`}
-          >
+          <div class="dlp-tile is-off" role="group" aria-label={`Download for Windows: version ${version} isn't ready to download yet`}>
             <span class="dlp-icon"><img src="/logo.svg" width="36" height="36" alt="" /></span>
             <span class="dlp-text">
               <span class="dlp-name">Download for Windows</span>
-              <span class="dlp-sub">Get it on GitHub <span aria-hidden="true">↗</span></span>
+              <span class="dlp-sub">Not ready to download yet</span>
             </span>
-          </a>
+          </div>
         ) : data.status === 'error' ? (
           <a
             class="dlp-tile"
             href={LINKS.githubReleases}
             target="_blank"
             rel="noopener"
-            aria-label={`Get ${SITE.name} for Windows on GitHub. This page couldn't check for the newest version.`}
+            aria-label={`Get ${SITE.name} for Windows on GitHub. This page couldn't reach GitHub to check the newest version.`}
           >
             <span class="dlp-icon"><img src="/logo.svg" width="36" height="36" alt="" /></span>
             <span class="dlp-text">
               <span class="dlp-name">Download for Windows</span>
-              <span class="dlp-sub">Couldn't check for the newest version. Get it on GitHub <span aria-hidden="true">↗</span></span>
+              <span class="dlp-sub">Couldn't reach GitHub to check. Get it there <span aria-hidden="true">↗</span></span>
             </span>
           </a>
         ) : (

@@ -3,15 +3,17 @@
  * and checksum come from the tagged release rather than being hardcoded.
  *
  * The site never presents a pre-release as the current download: `stable` is
- * the newest release that is neither flagged as a pre-release on GitHub nor
- * tagged with a SemVer pre-release suffix (v1.0.0-beta, v2.0.0-rc.1). When
- * there is no stable release yet, pages say so and link to GitHub instead.
- * A failed or rate-limited fetch is reported as `error`, not as "no releases".
+ * the newest release whose tag parses as SemVer with no pre-release part
+ * (build metadata is ignored) and that GitHub doesn't flag as a pre-release.
+ * A tag that doesn't parse is never stable. The download is only ever an
+ * asset named exactly EternalRichPresence.exe on that release; without it the
+ * status is `no-download`. A failed, rate-limited or malformed fetch is
+ * `error`, never "no releases".
  */
 import { readFile } from 'node:fs/promises';
 import { marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
-import { LINKS } from './site';
+import { LINKS } from './site.ts';
 
 export interface ReleaseAsset {
   name: string;
@@ -31,20 +33,24 @@ export interface Release {
   dateLabel: string;
   /** e.g. "February 2026" */
   dateMonthYear: string;
-  /** Flagged on GitHub, or tagged with a SemVer pre-release suffix. */
+  /** Flagged on GitHub, or its tag isn't a plain SemVer release. */
   prerelease: boolean;
   /** Rendered, sanitized HTML of the release body. */
   bodyHtml: string;
   htmlUrl: string;
-  /** The best download asset, or null if the release has no usable asset. */
+  /** The asset named exactly EternalRichPresence.exe, or null. */
   download: ReleaseAsset | null;
+  /** For the history page only: an archive of an older build (.zip/.7z/.rar). */
+  archive: ReleaseAsset | null;
   /** URL of a SHA256SUMS.txt asset, when the release has one. */
   checksumsUrl: string | null;
 }
 
 export type ReleasesStatus =
-  /** At least one stable release exists. */
+  /** The newest stable release has EternalRichPresence.exe. */
   | 'stable'
+  /** The newest stable release has no EternalRichPresence.exe yet. */
+  | 'no-download'
   /** Only pre-releases have been published. */
   | 'prerelease-only'
   /** The API answered with no published releases. */
@@ -54,8 +60,10 @@ export type ReleasesStatus =
 
 export interface ReleasesData {
   status: ReleasesStatus;
-  /** Newest stable release, or null. */
+  /** Newest stable release (with or without the exe), or null. */
   stable: Release | null;
+  /** The exe to offer: set only when status is 'stable'. */
+  download: ReleaseAsset | null;
   /** Every published release, newest first. */
   releases: Release[];
 }
@@ -104,15 +112,8 @@ function renderMarkdown(body: string): string {
 const APP_EXE = 'EternalRichPresence.exe';
 const CHECKSUMS_FILE = /^SHA256SUMS(\.txt)?$/i;
 
-/** The app exe first, then any installer or archive. Never a checksum or signature file. */
-function pickAsset(assets: GhAsset[]): ReleaseAsset | null {
-  const find = (re: RegExp) => assets.find((a) => re.test(a.name));
-  const chosen =
-    assets.find((a) => a.name.toLowerCase() === APP_EXE.toLowerCase()) ||
-    find(/\.exe$/i) ||
-    find(/\.msi$/i) ||
-    find(/\.(zip|7z|rar)$/i);
-  if (!chosen) return null;
+function toAsset(chosen: GhAsset | undefined): ReleaseAsset | null {
+  if (!chosen || typeof chosen.browser_download_url !== 'string') return null;
   return {
     name: chosen.name,
     url: chosen.browser_download_url,
@@ -124,8 +125,15 @@ function pickAsset(assets: GhAsset[]): ReleaseAsset | null {
   };
 }
 
-/** SemVer pre-release suffix on a tag: v1.0.0-beta, 2.0.0-rc.1. */
-const PRERELEASE_TAG = /^v?\d+(\.\d+)*-[0-9a-z.-]+$/i;
+/** SemVer 2.0.0, with an optional leading "v": major, minor, patch, pre-release, build. */
+const SEMVER =
+  /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-z-][0-9a-z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-z-][0-9a-z-]*))*))?(?:\+([0-9a-z-]+(?:\.[0-9a-z-]+)*))?$/i;
+
+/** True only for a tag that parses as SemVer and has no pre-release part. */
+export function isStableTag(tag: string): boolean {
+  const m = SEMVER.exec(tag);
+  return m !== null && m[4] === undefined;
+}
 
 function fmtMonthYear(iso: string): string {
   return new Intl.DateTimeFormat('en-US', {
@@ -145,7 +153,7 @@ function fmtFull(iso: string): string {
 
 function normalize(r: GhRelease): Release {
   const iso = r.published_at || r.created_at;
-  const assets = r.assets ?? [];
+  const assets = Array.isArray(r.assets) ? r.assets.filter((a) => a && typeof a.name === 'string') : [];
   return {
     tag: r.tag_name,
     name: (r.name && r.name.trim()) || r.tag_name,
@@ -153,10 +161,11 @@ function normalize(r: GhRelease): Release {
     dateISO: iso,
     dateLabel: fmtFull(iso),
     dateMonthYear: fmtMonthYear(iso),
-    prerelease: r.prerelease || PRERELEASE_TAG.test(r.tag_name),
+    prerelease: r.prerelease === true || !isStableTag(r.tag_name),
     bodyHtml: renderMarkdown(r.body ?? ''),
     htmlUrl: r.html_url,
-    download: pickAsset(assets),
+    download: toAsset(assets.find((a) => a.name === APP_EXE)),
+    archive: toAsset(assets.find((a) => /\.(zip|7z|rar)$/i.test(a.name))),
     checksumsUrl:
       assets.find((a) => CHECKSUMS_FILE.test(a.name))?.browser_download_url ?? null,
   };
@@ -178,7 +187,46 @@ async function getJson(url: string): Promise<unknown> {
   return res.json();
 }
 
-async function fetchReleases(): Promise<ReleasesData> {
+/** A usable release entry: an object with a tag, a page and a date. */
+function isRelease(r: unknown): r is GhRelease {
+  if (!r || typeof r !== 'object') return false;
+  const o = r as Partial<GhRelease>;
+  return (
+    typeof o.tag_name === 'string' &&
+    typeof o.html_url === 'string' &&
+    !Number.isNaN(new Date(o.published_at || o.created_at || '').getTime())
+  );
+}
+
+/** Turn a GitHub releases API response into the site's release data. */
+export function releasesFromJson(json: unknown): ReleasesData {
+  if (!Array.isArray(json)) throw new Error('Unexpected releases payload');
+  const releases = json
+    .filter(isRelease)
+    .filter((r) => !r.draft)
+    .sort(
+      (a, b) =>
+        new Date(b.published_at || b.created_at).getTime() -
+        new Date(a.published_at || a.created_at).getTime(),
+    )
+    .map(normalize);
+  if (json.length > 0 && releases.length === 0 && json.some((r) => !isRelease(r))) {
+    throw new Error('Releases payload has no usable entries');
+  }
+  const stable = releases.find((r) => !r.prerelease) ?? null;
+  const download = stable?.download ?? null;
+  const status: ReleasesStatus = stable
+    ? download
+      ? 'stable'
+      : 'no-download'
+    : releases.length
+      ? 'prerelease-only'
+      : 'none';
+  return { status, stable, download, releases };
+}
+
+/** Fetch (or read the fixture) and build the release data. Never throws. */
+export async function loadReleases(): Promise<ReleasesData> {
   try {
     // RELEASES_FIXTURE=path/to/releases.json renders a saved API response
     // instead, to preview how the pages handle a given set of releases.
@@ -189,27 +237,10 @@ async function fetchReleases(): Promise<ReleasesData> {
     } else {
       json = await getJson(LINKS.releasesApi);
     }
-    if (!Array.isArray(json)) throw new Error('Unexpected releases payload');
-
-    const releases = (json as GhRelease[])
-      .filter((r) => !r.draft)
-      .sort(
-        (a, b) =>
-          new Date(b.published_at || b.created_at).getTime() -
-          new Date(a.published_at || a.created_at).getTime(),
-      )
-      .map(normalize);
-
-    const stable = releases.find((r) => !r.prerelease) ?? null;
-    const status: ReleasesStatus = stable
-      ? 'stable'
-      : releases.length
-        ? 'prerelease-only'
-        : 'none';
-    return { status, stable, releases };
+    return releasesFromJson(json);
   } catch (err) {
     console.warn(`[github] releases fetch failed: ${(err as Error).message}`);
-    return { status: 'error', stable: null, releases: [] };
+    return { status: 'error', stable: null, download: null, releases: [] };
   }
 }
 
@@ -217,7 +248,7 @@ let cached: Promise<ReleasesData> | undefined;
 
 /** Releases for this build. Every page shares one request. */
 export function getReleases(): Promise<ReleasesData> {
-  cached ??= fetchReleases();
+  cached ??= loadReleases();
   return cached;
 }
 

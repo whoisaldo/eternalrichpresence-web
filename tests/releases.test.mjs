@@ -1,0 +1,93 @@
+// Release selection against saved GitHub API responses: which release is
+// offered, and which state each page shows. Run with `npm test`.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import { isStableTag, loadReleases } from '../src/lib/github.ts';
+
+const fixture = (name) => fileURLToPath(new URL(`./fixtures/${name}.json`, import.meta.url));
+
+async function load(name) {
+  process.env.RELEASES_FIXTURE = fixture(name);
+  try {
+    return await loadReleases();
+  } finally {
+    delete process.env.RELEASES_FIXTURE;
+  }
+}
+
+// The failure cases log a warning by design; keep the test output clean.
+const warn = console.warn;
+before(() => (console.warn = () => {}));
+after(() => (console.warn = warn));
+
+test('stable release with the app exe is offered', async () => {
+  const d = await load('stable');
+  assert.equal(d.status, 'stable');
+  assert.equal(d.stable.tag, 'v2.0.0');
+  assert.equal(d.download.name, 'EternalRichPresence.exe');
+  assert.equal(d.download.sha256, 'ab'.repeat(32));
+  assert.equal(d.releases.length, 2);
+});
+
+test('stable release without EternalRichPresence.exe offers no download', async () => {
+  const d = await load('stable-without-exe');
+  assert.equal(d.status, 'no-download');
+  assert.equal(d.stable.tag, 'v2.0.0');
+  assert.equal(d.download, null);
+  assert.equal(d.stable.download, null, 'ReleaseHelper.exe must never be picked');
+});
+
+test('a release candidate with build metadata is not stable', async () => {
+  const d = await load('rc-build-metadata');
+  assert.equal(d.status, 'prerelease-only');
+  assert.equal(d.stable, null);
+  assert.equal(d.download, null);
+  assert.equal(d.releases[0].prerelease, true);
+});
+
+test('beta only: nothing to download, and it says not released', async () => {
+  const d = await load('beta-only');
+  assert.equal(d.status, 'prerelease-only');
+  assert.equal(d.download, null);
+});
+
+test('no releases at all', async () => {
+  const d = await load('empty');
+  assert.equal(d.status, 'none');
+  assert.equal(d.download, null);
+});
+
+test('a malformed response is an error, not "no releases"', async () => {
+  assert.equal((await load('malformed')).status, 'error');
+  assert.equal((await load('malformed-entries')).status, 'error');
+});
+
+test('a 429 from GitHub is an error, not "no releases"', async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response('{"message":"API rate limit exceeded"}', { status: 429 });
+  try {
+    const d = await loadReleases();
+    assert.equal(d.status, 'error');
+    assert.equal(d.download, null);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('tag parsing: any pre-release part is not stable; build metadata is ignored', () => {
+  for (const t of ['v2.0.0', '2.0.0', 'v2.0.0+build.7', 'v10.4.12']) assert.ok(isStableTag(t), t);
+  for (const t of [
+    'v2.1.0-rc.1+build.42',
+    'v1.0.0-beta',
+    'v2.0.0-0',
+    'v2.0',
+    'v2',
+    'v02.0.0',
+    'release-2',
+    'v2.0.0+',
+    '',
+  ])
+    assert.ok(!isStableTag(t), t);
+});

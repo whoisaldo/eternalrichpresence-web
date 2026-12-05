@@ -8,7 +8,7 @@ import { getReleases } from '../lib/github';
 
 const data = await getReleases();
 const stable = data.stable;
-const dl = stable?.download ?? null;
+const dl = data.download;
 const fileName = dl?.name ?? 'EternalRichPresence.exe';
 
 const description =
@@ -53,14 +53,33 @@ const FLAGS = `EternalRichPresence [option | eternalrp:// link]
     <section class="page-body">
       <div class="wrap">
         {
-          !stable && (
+          data.status !== 'stable' && (
             <div class="callout warn-box prose-callout">
               <Icon name="warn" />
               <p>
-                Version 2.0 isn't out yet, and this guide is for 2.0. The early
-                test version on{' '}
-                <a href={LINKS.githubReleases} target="_blank" rel="noopener">GitHub</a>{' '}
-                works differently; its own page explains it.
+                {data.status === 'error' ? (
+                  <>
+                    This page couldn't reach GitHub to check the newest version
+                    when it was made. Every version is on{' '}
+                    <a href={LINKS.githubReleases} target="_blank" rel="noopener">GitHub</a>.
+                  </>
+                ) : data.status === 'no-download' && stable ? (
+                  <>
+                    Version {stable.tag.replace(/^v/i, '')} is out, but its download
+                    isn't ready yet. Check back soon.
+                  </>
+                ) : (
+                  <>
+                    Version 2.0 isn't out yet, and this guide is for 2.0.
+                    {data.status === 'prerelease-only' && (
+                      <>
+                        {' '}The early test version on{' '}
+                        <a href={LINKS.githubReleases} target="_blank" rel="noopener">GitHub</a>{' '}
+                        works differently; its own page explains it.
+                      </>
+                    )}
+                  </>
+                )}
               </p>
             </div>
           )

@@ -1,46 +1,94 @@
 ---
-import Icon from './Icon.astro';
+import type { Track } from '../lib/apple';
+import StatusDot from './StatusDot.astro';
 
-const FEATURES = [
-  {
-    icon: 'cover-art',
-    title: 'Real cover art',
-    body: 'The actual album artwork on your profile — extracted live and uploaded for Discord to show, not a generic icon.',
-  },
-  {
-    icon: 'listen-along',
-    title: 'Listen Along',
-    body: 'Friends click Join and follow your track in real time — across services, so a Spotify listener can ride along with Apple Music.',
-  },
-  {
-    icon: 'every-player',
-    title: 'Every player',
-    body: 'Apple Music and Spotify out of the box, plus anything that reports to Windows media controls — browsers, foobar, more.',
-  },
-  {
-    icon: 'tray',
-    title: 'Out of the way',
-    body: 'A quiet system-tray app with a negligible footprint. No window to babysit, no account, no subscription.',
-  },
-];
+interface Props {
+  /** A chart track for the cover-art card. */
+  track: Track;
+}
+const { track } = Astro.props;
 ---
 
-<section style="padding-top:0;">
+<section>
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">Why it's different</span>
       <h2>A status that's actually in tune.</h2>
     </div>
-    <div class="feat-grid">
-      {
-        FEATURES.map((f) => (
-          <div class="feat">
-            <div class="feat-ic"><Icon name={f.icon} /></div>
-            <h3>{f.title}</h3>
-            <p>{f.body}</p>
+    <div class="bento">
+      <article class="card span-2">
+        <div class="card-visual" aria-hidden="true">
+          <div class="v-np">
+            <div class="cover" style={`background-image:url("${track.art}")`}></div>
+            <div class="np-meta">
+              <div class="np-title">{track.name}</div>
+              <div class="np-artist">by {track.artist}</div>
+              <div class="bar"><div class="bar-track"><div class="bar-fill"></div></div></div>
+            </div>
           </div>
-        ))
-      }
+        </div>
+        <div class="card-caption"><span class="pill">Artwork</span><h3>Real cover art</h3></div>
+        <p class="card-body">
+          Your friends see the album cover next to the song and the artist. You
+          can turn covers off in the tray menu.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-visual" aria-hidden="true">
+          <div class="v-join">
+            <div class="np-artist">Listening to</div>
+            <div class="np-title">{track.name}</div>
+            <span class="btn btn-discord">Join</span>
+            <StatusDot class="sm" />
+          </div>
+        </div>
+        <div class="card-caption"><span class="pill">Friends</span><h3>Listen Along</h3></div>
+        <p class="card-body">
+          A friend who also has the app can click Join. With Spotify set up in
+          the app and Premium, your song starts once on their Spotify, near
+          where you were. If their Spotify isn't active, or has a temporary
+          problem, they're asked to try again. Otherwise an Apple Music search
+          opens instead. Nothing keeps you in step after that.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="card-visual" aria-hidden="true">
+          <div class="v-services">
+            <div class="v-service apple"><span class="dot"></span>Apple Music<small>ready</small></div>
+            <div class="v-service"><span class="dot"></span>Spotify<small>5-minute setup</small></div>
+          </div>
+        </div>
+        <div class="card-caption"><span class="pill">Sources</span><h3>Apple Music and Spotify</h3></div>
+        <p class="card-body">
+          Apple Music and iTunes work straight away. Spotify needs a one-time
+          setup that takes about five minutes. Other music apps don't show.
+        </p>
+      </article>
+
+      <article class="card span-2">
+        <div class="card-visual" aria-hidden="true">
+          <div class="v-tray-wrap">
+            <div class="v-tray">
+              <span class="ic"></span><span class="ic"></span>
+              <img src="/tray.png" width="24" height="24" alt="" />
+              <span class="sep"></span>
+              <span>9:41 PM</span>
+            </div>
+            <div class="v-menu">
+              <div>Pause</div>
+              <div>Reconnect to Discord</div>
+              <div class="on">Settings</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-caption"><span class="pill">Tray</span><h3>Out of the way</h3></div>
+        <p class="card-body">
+          No window to keep open. The icon by the clock has pause and your
+          settings. Free, with no subscription.
+        </p>
+      </article>
     </div>
   </div>
 </section>

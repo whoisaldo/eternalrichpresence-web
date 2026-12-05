@@ -1,0 +1,41 @@
+---
+/**
+ * Compact download line on the home page: the current version, or an honest
+ * "isn't out yet" / "couldn't check", and a link to /download.
+ */
+import Icon from './Icon.astro';
+import { ROUTES } from '../lib/site';
+import type { ReleasesData } from '../lib/github';
+
+interface Props {
+  data: ReleasesData;
+}
+const { data } = Astro.props;
+const stable = data.stable;
+---
+
+<section id="releases" class="dl-strip-sec">
+  <div class="wrap">
+    <div class="card dl-strip">
+      {
+        data.status === 'stable' && stable ? (
+          <p>
+            <b>Version {stable.tag.replace(/^v/i, '')}</b>
+            <span>
+              <time datetime={stable.dateISO}>{stable.dateMonthYear}</time> · Windows 10 and 11
+            </span>
+          </p>
+        ) : data.status === 'no-download' && stable ? (
+          <p>Version {stable.tag.replace(/^v/i, '')} is out, but its download isn't ready yet.</p>
+        ) : data.status === 'error' ? (
+          <p>Couldn't check the newest version.</p>
+        ) : (
+          <p>Version 2.0 isn't out yet.</p>
+        )
+      }
+      <a class="btn btn-secondary btn-sm" href={ROUTES.download}>
+        Go to download <Icon name="arrow-right" />
+      </a>
+    </div>
+  </div>
+</section>

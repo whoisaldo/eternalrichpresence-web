@@ -1,0 +1,231 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { LINKS, ROUTES, SITE } from '../lib/site';
+import { formatSize, getReleases, historyFile } from '../lib/github';
+import { fileKind, setupSteps } from '../lib/setup-steps';
+
+// The release states (stable, stable without the exe, pre-releases only,
+// none, GitHub unreachable) show up only in the version line and the tile.
+const data = await getReleases();
+const stable = data.stable;
+const dl = data.download;
+const newestPre = data.status === 'prerelease-only' ? data.releases[0] : null;
+// Describe the early test version by the file it actually comes as, and link
+// to set-up steps only when /releases has them for that release.
+const preKind = newestPre ? fileKind(historyFile(newestPre, data)) : null;
+const preSteps = newestPre ? setupSteps(newestPre, data) : null;
+const preWhat =
+  preKind === 'archive'
+    ? preSteps
+      ? 'an archive you unpack and set up by hand'
+      : 'an archive you unpack'
+    : preKind === 'app'
+      ? 'a single app file'
+      : null;
+const fileName = dl?.name ?? 'EternalRichPresence.exe';
+const ext = fileName.includes('.') ? fileName.slice(fileName.lastIndexOf('.')) : '.exe';
+// Non-breaking space so "32.6 MB" never splits across lines.
+const size = dl?.sizeBytes ? formatSize(dl.sizeBytes).replace(' ', '\u00a0') : '';
+const version = stable?.tag.replace(/^v/i, '') ?? '';
+
+const description =
+  'Download EternalRichPresence for Windows 10 and 11, open it, and play a song. Your Discord profile shows what you are listening to.';
+
+const SOURCE = [
+  `git clone ${LINKS.github}.git`,
+  'cd Eternal-Rich-Presence',
+  'python -m venv .venv',
+  '.venv\\Scripts\\activate',
+  'pip install -r requirements.txt',
+  'python main.py',
+].join('\n');
+---
+
+<Base title="Download" path="/download" description={description}>
+  <Nav active="download" />
+  <main id="main" class="dlp">
+    <header class="dlp-head">
+      <div class="dlp-lockup">
+        <img src="/logo.svg" width="48" height="48" alt="" />
+        <h1>Download {SITE.name}</h1>
+      </div>
+      <p class="dlp-meta">
+        {
+          stable ? (
+            <span>
+              Version {version} · <time datetime={stable.dateISO}>{stable.dateMonthYear}</time>
+            </span>
+          ) : data.status === 'error' ? (
+            <span>Couldn't check the newest version</span>
+          ) : (
+            <span>2.0 isn't released yet</span>
+          )
+        }
+        <a href={ROUTES.releases}>All versions</a>
+      </p>
+    </header>
+
+    <div class="dlp-tiles">
+      {
+        dl ? (
+          <a
+            class="dlp-tile is-primary"
+            href={dl.url}
+            aria-label={`Download ${SITE.name} ${version} for Windows, ${ext}${size ? `, ${size}` : ''}`}
+          >
+            <span class="dlp-icon"><img src="/logo.svg" width="36" height="36" alt="" /></span>
+            <span class="dlp-text">
+              <span class="dlp-name">Download for Windows</span>
+              <span class="dlp-sub">{fileName}{size && ` · ${size}`} · Windows 10 and 11</span>
+            </span>
+            <span class="dlp-glyph"><Icon name="download-arrow" /></span>
+          </a>
+        ) : stable ? (
+          <div class="dlp-tile is-off" role="group" aria-label={`Download for Windows: version ${version} isn't ready to download yet`}>
+            <span class="dlp-icon"><img src="/logo.svg" width="36" height="36" alt="" /></span>
+            <span class="dlp-text">
+              <span class="dlp-name">Download for Windows</span>
+              <span class="dlp-sub">Not ready to download yet</span>
+            </span>
+          </div>
+        ) : data.status === 'error' ? (
+          <a
+            class="dlp-tile"
+            href={LINKS.githubReleases}
+            target="_blank"
+            rel="noopener"
+            aria-label={`Get ${SITE.name} 2.0 or later for Windows on GitHub. This page couldn't check the newest version.`}
+          >
+            <span class="dlp-icon"><img src="/logo.svg" width="36" height="36" alt="" /></span>
+            <span class="dlp-text">
+              <span class="dlp-name">Download for Windows</span>
+              <span class="dlp-sub">Couldn't check the newest version. Look for 2.0 or later on GitHub <span aria-hidden="true">↗</span></span>
+            </span>
+          </a>
+        ) : (
+          <div class="dlp-tile is-off" role="group" aria-label="Download for Windows: not released yet">
+            <span class="dlp-icon"><img src="/logo.svg" width="36" height="36" alt="" /></span>
+            <span class="dlp-text">
+              <span class="dlp-name">Download for Windows</span>
+              <span class="dlp-sub">Not released yet</span>
+            </span>
+          </div>
+        )
+      }
+      {
+        newestPre && (
+          <a
+            class="dlp-tile is-quiet"
+            href={newestPre.htmlUrl}
+            target="_blank"
+            rel="noopener"
+            aria-label={`${newestPre.tag}, an early test version${preWhat ? `: ${preWhat}` : ''}. Its notes on GitHub.`}
+          >
+            <span class="dlp-text">
+              <span class="dlp-name">{newestPre.tag}</span>
+              <span class="dlp-sub">
+                Early test version{preWhat ? `: ${preWhat}` : ''}. Its notes on
+                GitHub <span aria-hidden="true">↗</span>
+              </span>
+            </span>
+          </a>
+        )
+      }
+      {
+        newestPre && preSteps && (
+          <p class="dlp-note dlp-tile-note">
+            <a href={`${ROUTES.releases}#${newestPre.id}`}>How to set up the early test version</a>
+          </p>
+        )
+      }
+    </div>
+
+    <section class="dlp-sec" aria-labelledby="dlp-after">
+      <h2 id="dlp-after">After it downloads</h2>
+      {
+        (data.status === 'prerelease-only' || data.status === 'none') && (
+          <p class="dlp-intro">When 2.0 is out, this is all you'll do.</p>
+        )
+      }
+      {
+        data.status === 'error' && (
+          <p class="dlp-intro">
+            These steps are for version 2.0 and later. An earlier test version
+            works differently.
+          </p>
+        )
+      }
+      {
+        data.status === 'no-download' && (
+          <p class="dlp-intro">When the download is ready, this is all you'll do.</p>
+        )
+      }
+      <ol class="dlp-steps">
+        <li>
+          <p>Open {SITE.name} from your Downloads folder.</p>
+        </li>
+        <li>
+          <p>
+            If Windows shows a blue box that says “Windows protected your PC”,
+            click <b>More info</b>, then <b>Run anyway</b>.
+          </p>
+          <p class="dlp-why">
+            It shows because the app is new and not yet signed with a paid
+            certificate.
+          </p>
+        </li>
+        <li>
+          <p>Play a song in Apple Music or Spotify, and it appears on your Discord profile.</p>
+          <p class="dlp-why">
+            Spotify needs a one-time setup first, about five minutes.{' '}
+            <a href={`${ROUTES.setup}#spotify`}>Show me how</a>
+          </p>
+        </li>
+      </ol>
+      <p class="dlp-note">Discord has to be open on the same PC.</p>
+    </section>
+
+    <details class="dlp-dev" id="developers">
+      <summary>For developers</summary>
+      <div class="dlp-dev-body">
+        <h3>Check the download</h3>
+        <p>
+          The exe isn't code-signed. To check your copy is the one GitHub built,
+          hash it in PowerShell and compare:
+        </p>
+        <pre class="cmd">{`Get-FileHash .\\${fileName} -Algorithm SHA256`}</pre>
+        {
+          dl?.sha256 ? (
+            <p class="dlp-hash"><span>SHA-256</span> {dl.sha256}</p>
+          ) : dl && stable?.checksumsUrl ? (
+            <p>
+              Compare it with this release's{' '}
+              <a href={stable.checksumsUrl}>{stable.checksumsName}</a>.
+            </p>
+          ) : dl ? (
+            <p>This release has no published checksum to compare with.</p>
+          ) : (
+            <p>
+              Releases from 2.0 on include a <span class="inline-code">SHA256SUMS.txt</span>{' '}
+              to compare with.
+            </p>
+          )
+        }
+
+        <h3>Run from source</h3>
+        <p>Python 3.11 or newer, on Windows:</p>
+        <pre class="cmd">{SOURCE}</pre>
+
+        <p>
+          <a href={LINKS.githubReleases} target="_blank" rel="noopener">
+            All builds are on the GitHub releases page <span aria-hidden="true">↗</span>
+          </a>
+        </p>
+      </div>
+    </details>
+  </main>
+  <Footer />
+</Base>

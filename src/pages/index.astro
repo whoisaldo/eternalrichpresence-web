@@ -2,43 +2,51 @@
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
-import Releases from '../components/Releases.astro';
+import DownloadStrip from '../components/DownloadStrip.astro';
+import Showcase from '../components/Showcase.astro';
 import Features from '../components/Features.astro';
 import Setup from '../components/Setup.astro';
 import Contributing from '../components/Contributing.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
-import { LINKS } from '../lib/site';
+import StarCount from '../components/StarCount.astro';
+import { LINKS, ROUTES } from '../lib/site';
 import { getChartTracks } from '../lib/apple';
-import { getReleases } from '../lib/github';
+import { getReleases, getRepoStars, starsPhrase } from '../lib/github';
 
 // Build-time data (no client-side fetch → no CORS at runtime).
-const [tracks, releases] = await Promise.all([getChartTracks(), getReleases()]);
+const [tracks, releases, stars] = await Promise.all([getChartTracks(), getReleases(), getRepoStars()]);
 ---
 
 <Base title="Home" path="/">
-  <Nav active="home" downloadHref="#releases" />
+  <Nav active="home" />
   <main id="main">
-    <Hero tracks={tracks} downloadHref="#releases" />
-    <Releases data={releases} />
-    <Features />
-    <Setup />
+    <Hero tracks={tracks} />
+    <Showcase />
+    <DownloadStrip data={releases} />
+    <Features track={tracks[1] ?? tracks[0]} />
+    <Setup status={releases.status} />
     <Contributing />
 
     <section class="band">
       <div class="wrap">
-        <span class="eyebrow">Free · Source-available</span>
+        <span class="eyebrow">Free, with no subscription</span>
         <h2>Put your music on your profile.</h2>
         <p>
-          Download once, configure in a minute, forget it's running. It just
-          keeps your status honest.
+          Download it, open it, and press play.
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="#releases">
-            <Icon name="download" /> Download for Windows
+          <a class="btn btn-primary btn-lg" href={ROUTES.download}>
+            <Icon name="download-arrow" /> Download for Windows
           </a>
-          <a class="btn" href={LINKS.github} target="_blank" rel="noopener">
-            <Icon name="github" /> Star on GitHub
+          <a
+            class="btn btn-secondary btn-lg"
+            href={LINKS.github}
+            target="_blank"
+            rel="noopener"
+            aria-label={stars ? `Star on GitHub, ${starsPhrase(stars)}` : undefined}
+          >
+            <Icon name="github" /> Star on GitHub<StarCount stars={stars} />
           </a>
         </div>
       </div>

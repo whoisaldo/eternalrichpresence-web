@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>EternalRichPresence showcase</title>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/CustomEase.min.js"></script>
+    <style>
+      @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+      @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; }
+      @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-SemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; }
+      @font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+      @font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; }
+
+      /* Tokens from the site's src/styles/global.css. */
+      :root {
+        --bg: #0c0c0c;
+        --surface: #141414;
+        --card: #111214;
+        --raised: #1b1b1b;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --cream: #fff3dd;
+        --ink: #0c0c0c;
+        --green: #1ed760;
+        --blurple: #5865f2;
+        --red: #fb5c74;
+        --font: "Geist", sans-serif;
+        --mono: "Geist Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+      body { font-family: var(--font); color: var(--text); -webkit-font-smoothing: antialiased; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+      .layer { position: absolute; inset: 0; }
+      .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+      /* ----- Cream panel with the logo's grooves, scaled up ----------------- */
+      .panel { position: absolute; inset: 0; background: var(--cream); }
+      .panel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+      /* ----- Lockup plates (scene 1 and scene 5) ---------------------------- */
+      .center { position: absolute; left: 0; right: 0; top: 0; height: 900px; display: flex; align-items: center; justify-content: center; }
+      .plate { display: flex; flex-direction: column; align-items: center; padding: 56px 68px 56px 56px; background: var(--surface); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 36px; box-shadow: 0 48px 110px -40px rgba(12, 12, 12, 0.6); }
+      .lockup { display: flex; align-items: center; gap: 40px; }
+      .mark { display: block; width: 220px; height: 220px; flex: none; }
+      .name { display: block; color: var(--cream); font-weight: 600; font-size: 100px; letter-spacing: -0.035em; line-height: 1; white-space: nowrap; padding-bottom: 6px; }
+      .plate-out { padding: 56px 72px 60px; }
+      .free { display: block; margin-top: 34px; color: var(--muted); font-size: 38px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; }
+      .works { display: flex; align-items: center; gap: 28px; margin-top: 28px; padding: 0 0 2px; }
+      .works span { display: block; color: var(--muted); font-size: 28px; font-weight: 500; line-height: 1; }
+      .works img { display: block; height: 26px; width: auto; }
+      .fine { position: absolute; left: 0; right: 0; bottom: 48px; text-align: center; color: #6b675f; font-size: 20px; font-weight: 400; line-height: 1.2; }
+      .cta { display: flex; align-items: center; justify-content: center; margin-top: 36px; height: 76px; padding: 0 40px; border-radius: 14px; background: var(--green); color: var(--ink); font-size: 32px; font-weight: 600; letter-spacing: -0.01em; line-height: 1; white-space: nowrap; }
+
+      /* ----- Profile cards (sizes in em: 1em = 24px on the main card) -------
+         Laid out like a Discord profile popout: banner, overlapping avatar,
+         display name and username, then the activity on a lighter surface. */
+      .stage { position: absolute; left: 0; right: 0; top: 36px; height: 900px; display: flex; align-items: center; justify-content: center; gap: 200px; }
+      .wrap { position: relative; flex: none; }
+      .wrap-main { font-size: 24px; }
+      .wrap-friend { font-size: 21.12px; filter: drop-shadow(0 30px 40px rgba(12, 12, 12, 0.32)); }
+      .card { position: relative; width: 30em; background: var(--card); border-radius: 1.2em; overflow: hidden; }
+      .wrap-main .card { box-shadow: 0 2.4em 5em -2em rgba(12, 12, 12, 0.6); }
+      .banner { position: relative; height: 4.9em; background: #3b2a5e; }
+      .banner img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+      .avatar { position: absolute; left: 1.4em; top: 1.9em; width: 6em; height: 6em; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 0.4em var(--card); font-weight: 600; font-size: 1em; }
+      .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 50%; }
+      .avatar span { display: block; font-size: 2.6em; line-height: 1; letter-spacing: -0.02em; }
+      .avatar.m { background: var(--red); color: #fff; }
+      .online { position: absolute; right: 0.1em; bottom: 0.1em; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0.4em var(--card); }
+      .body { padding: 3.7em 1.4em 1.4em; }
+      .dname { display: block; font-size: 1.7em; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; }
+      .uname { display: block; margin-top: 0.15em; font-size: 1.1em; color: var(--muted); line-height: 1.3; white-space: nowrap; }
+      .act { margin-top: 1.2em; padding: 1em; border-radius: 0.8em; background: #1d1e23; }
+      .act-head { display: flex; align-items: center; justify-content: space-between; gap: 1em; height: 1.8em; }
+      .stack { display: grid; }
+      .stack > * { grid-area: 1 / 1; }
+      .heading { display: block; font-size: 1.1em; font-weight: 500; color: var(--muted); line-height: 1.3; white-space: nowrap; }
+      .heading b { color: var(--text); font-weight: 600; }
+      .pills { justify-items: end; }
+      .pill { display: flex; align-items: center; gap: 0.45em; height: 1.8em; padding: 0 0.75em; border-radius: 999px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 1em; font-weight: 500; color: var(--text); white-space: nowrap; }
+      .pill .pt { display: block; font-size: 0.85em; line-height: 1; }
+      .pill .dot { display: block; width: 0.5em; height: 0.5em; border-radius: 50%; flex: none; }
+      .dot.apple { background: var(--red); }
+      .dot.spot { background: var(--green); }
+      .np { display: flex; align-items: center; gap: 1em; margin-top: 0.9em; }
+      .cover { position: relative; width: 6em; height: 6em; flex: none; border-radius: 0.6em; overflow: hidden; background: var(--raised); }
+      .cover img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .meta { flex: 1; min-width: 0; }
+      .title { display: block; font-size: 1.4em; font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; white-space: nowrap; }
+      .artist { display: block; margin-top: 0.2em; font-size: 1.1em; color: var(--text); line-height: 1.25; white-space: nowrap; }
+      .prog { display: flex; align-items: center; gap: 0.6em; margin-top: 0.8em; font-family: var(--mono); font-size: 0.95em; color: var(--text); line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .prog > span { display: block; flex: none; }
+      .track { flex: 1; height: 0.25em; border-radius: 0.25em; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+      .fill { width: 100%; height: 100%; border-radius: 0.25em; background: var(--green); }
+      .join { position: relative; display: flex; align-items: center; justify-content: center; height: 2.8em; margin-top: 1em; border-radius: 0.6em; background: var(--blurple); color: #fff; }
+      .join span { display: block; font-size: 1.1em; font-weight: 600; line-height: 1; }
+
+      /* "On Discord" above the card: Discord's own symbol (via <img>, so its
+         file stays as published) with clear space of one symbol height around
+         it, and the words in the caption ink. Centred on the frame, so in
+         scene 4 it sits above both cards and clear of the grooves; its top is
+         set at build time to sit 34 px above the main card. */
+      .ondiscord { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: center; gap: 34px; }
+      .ondiscord img { display: block; height: 34px; width: auto; }
+      .ondiscord span { display: block; color: var(--ink); font-size: 32px; font-weight: 500; letter-spacing: -0.015em; line-height: 1; }
+
+      /* Pointer and click ring live outside the card so nothing clips them.
+         Their origin is the Join button's click point. */
+      .hit { position: absolute; left: calc(50% + 3em); top: calc(100% - 3.8em); width: 0; height: 0; }
+      .ring { position: absolute; left: -4.5em; top: -4.5em; width: 9em; height: 9em; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.9); }
+      .pointer { position: absolute; left: -3px; top: -2px; width: 2.2em; height: 3.2em; overflow: visible; }
+
+      /* ----- Captions -------------------------------------------------------- */
+      .cap { position: absolute; left: 0; right: 0; bottom: 96px; display: flex; justify-content: center; }
+      .cap span { display: block; color: var(--ink); font-size: 44px; font-weight: 500; letter-spacing: -0.015em; line-height: 1.2; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="22" data-width="1920" data-height="1080">
+      <!-- Shared logo parts: the tile, the label gradient and the status-dot cut, from brand/logo.svg. -->
+      <svg class="defs" aria-hidden="true">
+        <defs>
+          <linearGradient id="erp-label" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FB5C74" /><stop offset="1" stop-color="#FA233B" /></linearGradient>
+          <mask id="erp-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="#fff" /><circle cx="683.8" cy="683.8" r="112.5" fill="#000" /></mask>
+          <path id="erp-tile" d="M1024.0,512.0 L1023.9,631.2 L1023.7,669.3 L1023.4,697.0 L1022.9,719.5 L1022.2,738.8 L1021.5,755.8 L1020.6,771.1 L1019.5,785.2 L1018.3,798.1 L1016.9,810.2 L1015.5,821.5 L1013.8,832.1 L1012.0,842.1 L1010.1,851.6 L1008.0,860.7 L1005.8,869.3 L1003.4,877.5 L1000.9,885.3 L998.2,892.8 L995.4,900.0 L992.4,906.9 L989.2,913.5 L985.9,919.9 L982.4,926.0 L978.7,931.8 L974.9,937.4 L970.9,942.8 L966.7,948.0 L962.3,953.0 L957.7,957.7 L953.0,962.3 L948.0,966.7 L942.8,970.9 L937.4,974.9 L931.8,978.7 L926.0,982.4 L919.9,985.9 L913.5,989.2 L906.9,992.4 L900.0,995.4 L892.8,998.2 L885.3,1000.9 L877.5,1003.4 L869.3,1005.8 L860.7,1008.0 L851.6,1010.1 L842.1,1012.0 L832.1,1013.8 L821.5,1015.5 L810.2,1016.9 L798.1,1018.3 L785.2,1019.5 L771.1,1020.6 L755.8,1021.5 L738.8,1022.2 L719.5,1022.9 L697.0,1023.4 L669.3,1023.7 L631.2,1023.9 L512.0,1024.0 L392.8,1023.9 L354.7,1023.7 L327.0,1023.4 L304.5,1022.9 L285.2,1022.2 L268.2,1021.5 L252.9,1020.6 L238.8,1019.5 L225.9,1018.3 L213.8,1016.9 L202.5,1015.5 L191.9,1013.8 L181.9,1012.0 L172.4,1010.1 L163.3,1008.0 L154.7,1005.8 L146.5,1003.4 L138.7,1000.9 L131.2,998.2 L124.0,995.4 L117.1,992.4 L110.5,989.2 L104.1,985.9 L98.0,982.4 L92.2,978.7 L86.6,974.9 L81.2,970.9 L76.0,966.7 L71.0,962.3 L66.3,957.7 L61.7,953.0 L57.3,948.0 L53.1,942.8 L49.1,937.4 L45.3,931.8 L41.6,926.0 L38.1,919.9 L34.8,913.5 L31.6,906.9 L28.6,900.0 L25.8,892.8 L23.1,885.3 L20.6,877.5 L18.2,869.3 L16.0,860.7 L13.9,851.6 L12.0,842.1 L10.2,832.1 L8.5,821.5 L7.1,810.2 L5.7,798.1 L4.5,785.2 L3.4,771.1 L2.5,755.8 L1.8,738.8 L1.1,719.5 L0.6,697.0 L0.3,669.3 L0.1,631.2 L0.0,512.0 L0.1,392.8 L0.3,354.7 L0.6,327.0 L1.1,304.5 L1.8,285.2 L2.5,268.2 L3.4,252.9 L4.5,238.8 L5.7,225.9 L7.1,213.8 L8.5,202.5 L10.2,191.9 L12.0,181.9 L13.9,172.4 L16.0,163.3 L18.2,154.7 L20.6,146.5 L23.1,138.7 L25.8,131.2 L28.6,124.0 L31.6,117.1 L34.8,110.5 L38.1,104.1 L41.6,98.0 L45.3,92.2 L49.1,86.6 L53.1,81.2 L57.3,76.0 L61.7,71.0 L66.3,66.3 L71.0,61.7 L76.0,57.3 L81.2,53.1 L86.6,49.1 L92.2,45.3 L98.0,41.6 L104.1,38.1 L110.5,34.8 L117.1,31.6 L124.0,28.6 L131.2,25.8 L138.7,23.1 L146.5,20.6 L154.7,18.2 L163.3,16.0 L172.4,13.9 L181.9,12.0 L191.9,10.2 L202.5,8.5 L213.8,7.1 L225.9,5.7 L238.8,4.5 L252.9,3.4 L268.2,2.5 L285.2,1.8 L304.5,1.1 L327.0,0.6 L354.7,0.3 L392.8,0.1 L512.0,0.0 L631.2,0.1 L669.3,0.3 L697.0,0.6 L719.5,1.1 L738.8,1.8 L755.8,2.5 L771.1,3.4 L785.2,4.5 L798.1,5.7 L810.2,7.1 L821.5,8.5 L832.1,10.2 L842.1,12.0 L851.6,13.9 L860.7,16.0 L869.3,18.2 L877.5,20.6 L885.3,23.1 L892.8,25.8 L900.0,28.6 L906.9,31.6 L913.5,34.8 L919.9,38.1 L926.0,41.6 L931.8,45.3 L937.4,49.1 L942.8,53.1 L948.0,57.3 L953.0,61.7 L957.7,66.3 L962.3,71.0 L966.7,76.0 L970.9,81.2 L974.9,86.6 L978.7,92.2 L982.4,98.0 L985.9,104.1 L989.2,110.5 L992.4,117.1 L995.4,124.0 L998.2,131.2 L1000.9,138.7 L1003.4,146.5 L1005.8,154.7 L1008.0,163.3 L1010.1,172.4 L1012.0,181.9 L1013.8,191.9 L1015.5,202.5 L1016.9,213.8 L1018.3,225.9 L1019.5,238.8 L1020.6,252.9 L1021.5,268.2 L1022.2,285.2 L1022.9,304.5 L1023.4,327.0 L1023.7,354.7 L1023.9,392.8Z" />
+        </defs>
+      </svg>
+
+      <!-- Cream panel. The grooves are the three arcs of brand/logo.svg, verbatim,
+           scaled as one group (record centre 488.7,488.7 -> 412,860 at x3). -->
+      <div id="panel-clip" class="clip layer" data-start="0" data-duration="22" data-track-index="0">
+        <div id="panel" class="panel">
+          <svg viewBox="0 0 1920 1080" aria-hidden="true">
+            <g id="grooves">
+              <g transform="translate(-1054.1 -606.1) scale(3)">
+                <g class="groove">
+                  <path d="M247.0 400.7 A257.1 257.1 0 0 1 685.6 323.4" pathLength="1" fill="none" stroke="#0C0C0C" stroke-width="48.6" stroke-linecap="round" />
+                  <path d="M247.0 400.7 A257.1 257.1 0 0 1 685.6 323.4" pathLength="1" fill="none" stroke="#1ED760" stroke-width="29.4" stroke-linecap="round" />
+                </g>
+                <g class="groove">
+                  <path d="M317.3 397.5 A194.1 194.1 0 0 1 618.6 344.4" pathLength="1" fill="none" stroke="#0C0C0C" stroke-width="45.0" stroke-linecap="round" />
+                  <path d="M317.3 397.5 A194.1 194.1 0 0 1 618.6 344.4" pathLength="1" fill="none" stroke="#1ED760" stroke-width="25.8" stroke-linecap="round" />
+                </g>
+                <g class="groove">
+                  <path d="M383.0 406.1 A134.1 134.1 0 0 1 559.7 374.9" pathLength="1" fill="none" stroke="#0C0C0C" stroke-width="41.4" stroke-linecap="round" />
+                  <path d="M383.0 406.1 A134.1 134.1 0 0 1 559.7 374.9" pathLength="1" fill="none" stroke="#1ED760" stroke-width="22.2" stroke-linecap="round" />
+                </g>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Scene 1: the lockup. -->
+      <div id="intro" class="clip layer" data-start="0" data-duration="3" data-track-index="1">
+        <div class="center">
+          <div id="plate-in" class="plate">
+            <div class="lockup">
+              <div id="mark-in-move">
+                <svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true">
+                  <use href="#erp-tile" fill="#0C0C0C" />
+                  <g mask="url(#erp-cut)">
+                    <g id="record-in">
+                      <circle cx="488.7" cy="488.7" r="300.0" fill="#FFF3DD" />
+                      <path d="M247.0 400.7 A257.1 257.1 0 0 1 685.6 323.4" fill="none" stroke="#0C0C0C" stroke-width="48.6" stroke-linecap="round" />
+                      <path d="M247.0 400.7 A257.1 257.1 0 0 1 685.6 323.4" fill="none" stroke="#1ED760" stroke-width="29.4" stroke-linecap="round" />
+                      <path d="M317.3 397.5 A194.1 194.1 0 0 1 618.6 344.4" fill="none" stroke="#0C0C0C" stroke-width="45.0" stroke-linecap="round" />
+                      <path d="M317.3 397.5 A194.1 194.1 0 0 1 618.6 344.4" fill="none" stroke="#1ED760" stroke-width="25.8" stroke-linecap="round" />
+                      <path d="M383.0 406.1 A134.1 134.1 0 0 1 559.7 374.9" fill="none" stroke="#0C0C0C" stroke-width="41.4" stroke-linecap="round" />
+                      <path d="M383.0 406.1 A134.1 134.1 0 0 1 559.7 374.9" fill="none" stroke="#1ED760" stroke-width="22.2" stroke-linecap="round" />
+                      <circle cx="488.7" cy="488.7" r="96.0" fill="url(#erp-label)" />
+                      <g fill="#FFFFFF">
+                        <ellipse cx="476.4" cy="519.7" rx="26.3" ry="19.8" transform="rotate(-22 476.4 519.7)" />
+                        <rect x="492.9" y="434.1" width="10.3" height="85.6" rx="5.2" />
+                        <path d="M492.9 436.0 C503.7 436.0, 511.2 447.3, 524.4 454.8 C539.5 463.3, 539.5 481.1, 530.1 494.3 C531.9 479.3, 520.7 471.7, 492.9 466.1 Z" />
+                      </g>
+                    </g>
+                  </g>
+                  <circle cx="683.8" cy="683.8" r="90.0" fill="#5865F2" />
+                  <ellipse cx="651.4" cy="687.4" rx="15.3" ry="19.1" fill="#FFFFFF" />
+                  <ellipse cx="716.2" cy="687.4" rx="15.3" ry="19.1" fill="#FFFFFF" />
+                </svg>
+              </div>
+              <span id="name-in" class="name">EternalRichPresence</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scenes 2 to 4: the profile cards. -->
+      <div id="cards" class="clip layer" data-start="2.4" data-duration="16.7" data-track-index="2">
+        <div id="ondiscord" class="ondiscord"><img src="assets/Discord-Symbol-Blurple.svg" alt="Discord" /><span>On Discord</span></div>
+        <div class="stage">
+          <div id="wrap-main" class="wrap wrap-main">
+            <div class="card">
+              <div class="banner"><img src="assets/banner-noenemies.jpg" alt="" /></div>
+              <div class="avatar"><img src="assets/avatar-noenemies.png" alt="" /><i class="online"></i></div>
+              <div class="body">
+                <span class="dname">noenemies</span>
+                <span class="uname">whoisaldoexe</span>
+                <div class="act">
+                  <div class="act-head">
+                    <div class="stack">
+                      <span class="heading m-a">Listening to <b>Party With The Boys</b></span>
+                      <span class="heading m-b">Listening to <b>No Idea</b></span>
+                    </div>
+                    <div class="stack pills">
+                      <div class="pill m-pa"><i class="dot apple"></i><span class="pt">Apple Music</span></div>
+                      <div class="pill m-pb"><i class="dot spot"></i><span class="pt">Spotify</span></div>
+                    </div>
+                  </div>
+                  <div class="np">
+                    <div class="cover">
+                      <img class="cover-a" src="assets/cover-party-with-the-boys.jpg" alt="" />
+                      <img class="cover-b" src="assets/cover-no-idea.jpg" alt="" />
+                    </div>
+                    <div class="meta">
+                      <div class="stack">
+                        <div class="m-a"><span class="title">Party With The Boys</span><span class="artist">Don Toliver</span></div>
+                        <div class="m-b"><span class="title">No Idea</span><span class="artist">Don Toliver</span></div>
+                      </div>
+                      <div class="prog"><span id="m-el">00:39</span><div class="track"><div id="m-fill" class="fill" data-layout-allow-overflow></div></div><span id="m-tot">02:35</span></div>
+                    </div>
+                  </div>
+                  <div id="m-join" class="join"><span>Join</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="hit">
+              <div id="ring" class="ring"></div>
+              <svg id="pointer" class="pointer" viewBox="0 0 22 32" aria-hidden="true">
+                <path d="M1.5 1.5 L1.5 25 L7.6 19.6 L11.6 29 L16 27.1 L12 17.9 L20 17.9 Z" fill="#FFFFFF" stroke="#0C0C0C" stroke-width="1.6" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+
+          <div id="wrap-friend" class="wrap wrap-friend">
+            <div id="f-card" class="card">
+              <div class="banner"></div>
+              <div class="avatar m"><span>M</span><i class="online"></i></div>
+              <div class="body">
+                <span class="dname">mira</span>
+                <span class="uname">mira.fm</span>
+                <div id="f-act" class="act">
+                  <div class="act-head">
+                    <span class="heading">Listening to <b>No Idea</b></span>
+                    <div class="pill"><i class="dot spot"></i><span class="pt">Spotify</span></div>
+                  </div>
+                  <div class="np">
+                    <div class="cover" style="background: url('assets/cover-no-idea.jpg') center / cover"></div>
+                    <div class="meta">
+                      <span class="title">No Idea</span><span class="artist">Don Toliver</span>
+                      <div class="prog"><span id="f-el">00:00</span><div class="track"><div id="f-fill" class="fill" data-layout-allow-overflow></div></div><span>02:34</span></div>
+                    </div>
+                  </div>
+                  <div class="join"><span>Join</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 5: the close. -->
+      <div id="outro" class="clip layer" data-start="18.7" data-duration="3.3" data-track-index="3">
+        <div class="center">
+          <div id="plate-out" class="plate plate-out">
+            <div class="lockup">
+              <svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true">
+                <use href="#erp-tile" fill="#0C0C0C" />
+                <g mask="url(#erp-cut)">
+                  <g id="record-out">
+                    <circle cx="488.7" cy="488.7" r="300.0" fill="#FFF3DD" />
+                    <path d="M247.0 400.7 A257.1 257.1 0 0 1 685.6 323.4" fill="none" stroke="#0C0C0C" stroke-width="48.6" stroke-linecap="round" />
+                    <path d="M247.0 400.7 A257.1 257.1 0 0 1 685.6 323.4" fill="none" stroke="#1ED760" stroke-width="29.4" stroke-linecap="round" />
+                    <path d="M317.3 397.5 A194.1 194.1 0 0 1 618.6 344.4" fill="none" stroke="#0C0C0C" stroke-width="45.0" stroke-linecap="round" />
+                    <path d="M317.3 397.5 A194.1 194.1 0 0 1 618.6 344.4" fill="none" stroke="#1ED760" stroke-width="25.8" stroke-linecap="round" />
+                    <path d="M383.0 406.1 A134.1 134.1 0 0 1 559.7 374.9" fill="none" stroke="#0C0C0C" stroke-width="41.4" stroke-linecap="round" />
+                    <path d="M383.0 406.1 A134.1 134.1 0 0 1 559.7 374.9" fill="none" stroke="#1ED760" stroke-width="22.2" stroke-linecap="round" />
+                    <circle cx="488.7" cy="488.7" r="96.0" fill="url(#erp-label)" />
+                    <g fill="#FFFFFF">
+                      <ellipse cx="476.4" cy="519.7" rx="26.3" ry="19.8" transform="rotate(-22 476.4 519.7)" />
+                      <rect x="492.9" y="434.1" width="10.3" height="85.6" rx="5.2" />
+                      <path d="M492.9 436.0 C503.7 436.0, 511.2 447.3, 524.4 454.8 C539.5 463.3, 539.5 481.1, 530.1 494.3 C531.9 479.3, 520.7 471.7, 492.9 466.1 Z" />
+                    </g>
+                  </g>
+                </g>
+                <circle cx="683.8" cy="683.8" r="90.0" fill="#5865F2" />
+                <ellipse cx="651.4" cy="687.4" rx="15.3" ry="19.1" fill="#FFFFFF" />
+                <ellipse cx="716.2" cy="687.4" rx="15.3" ry="19.1" fill="#FFFFFF" />
+              </svg>
+              <span class="name">EternalRichPresence</span>
+            </div>
+            <span id="free" class="free">Free for Windows</span>
+            <div id="works" class="works"><span>Works with</span><img src="assets/Discord-Logo-White.svg" alt="Discord" /></div>
+            <div id="cta" class="cta">eternalrichpresence.dev</div>
+          </div>
+        </div>
+        <p id="fine" class="fine">Discord, Apple Music and Spotify are trademarks of their owners.</p>
+      </div>
+
+      <!-- Captions: one line each, on screen at full opacity for at least 2.5 s. -->
+      <div id="cap1" class="clip layer" data-start="0.6" data-duration="3.5" data-track-index="4"><div class="cap"><span>Your music, live on your Discord profile.</span></div></div>
+      <div id="cap2" class="clip layer" data-start="3.9" data-duration="5" data-track-index="5"><div class="cap"><span>It shows what you're playing in Apple Music or Spotify.</span></div></div>
+      <div id="cap3" class="clip layer" data-start="8.8" data-duration="4.1" data-track-index="6"><div class="cap"><span>Album art and progress, updated with every song.</span></div></div>
+      <div id="cap4" class="clip layer" data-start="12.7" data-duration="6.1" data-track-index="7"><div class="cap"><span>A friend clicks Join and the song starts on their Spotify.</span></div></div>
+    </div>
+
+    <script>
+      // The site's ease, cubic-bezier(0.16, 1, 0.3, 1).
+      gsap.registerPlugin(CustomEase);
+      const E = CustomEase.create("erp", "M0,0 C0.16,1 0.3,1 1,1");
+      const ease = gsap.parseEase("erp");
+
+      // Track clocks, from the iTunes Search API (trackTimeMillis). Party With
+      // The Boys enters at 00:39 when the card arrives, as in the owner's
+      // screenshot, and counts in real time; No Idea starts at SWAP.
+      const CARD_IN = 2.5;
+      const SONG1 = { start: 39, len: 155.493 };
+      const SONG2 = { len: 154.424 };
+      const SWAP = 8.9;
+      const RESET = 0.4; // the bar eases back to 0 in the 0.4 s before SWAP
+      const fmt = (s) => {
+        const v = Math.max(0, Math.floor(s + 1e-6));
+        return String(Math.floor(v / 60)).padStart(2, "0") + ":" + String(v % 60).padStart(2, "0");
+      };
+      const song1At = (t) => SONG1.start + Math.max(0, t - CARD_IN);
+      const song2At = (t) => Math.max(0, t - SWAP);
+      // After Join, the friend's Spotify starts the song once, near the position
+      // the host last reported, so it runs a little behind; from then on each
+      // card keeps its own clock (nothing keeps them in step).
+      const FRIEND_LAG = 2;
+      const friendAt = (t) => Math.max(0, song2At(t) - FRIEND_LAG);
+
+      const mFill = document.getElementById("m-fill");
+      const fFill = document.getElementById("f-fill");
+      const mEl = document.getElementById("m-el");
+      const mTot = document.getElementById("m-tot");
+      const fEl = document.getElementById("f-el");
+      const setFill = (el, frac) => {
+        el.style.transform = "translateX(" + ((frac - 1) * 100).toFixed(4) + "%)";
+      };
+      const paintClock = (t) => {
+        let frac;
+        if (t < SWAP - RESET) frac = song1At(t) / SONG1.len;
+        else if (t < SWAP) frac = (song1At(SWAP - RESET) / SONG1.len) * (1 - ease((t - (SWAP - RESET)) / RESET));
+        else frac = song2At(t) / SONG2.len;
+        setFill(mFill, frac);
+        setFill(fFill, friendAt(t) / SONG2.len);
+        const el = t < SWAP ? fmt(song1At(t)) : fmt(song2At(t));
+        if (mEl.textContent !== el) mEl.textContent = el;
+        const tot = t < SWAP ? fmt(SONG1.len) : fmt(SONG2.len);
+        if (mTot.textContent !== tot) mTot.textContent = tot;
+        const fe = fmt(friendAt(t));
+        if (fEl.textContent !== fe) fEl.textContent = fe;
+      };
+
+      const build = () => {
+        const tl = gsap.timeline({ paused: true, defaults: { ease: E } });
+
+        // Layout constants, measured once after the fonts load.
+        const lockupIn = document.querySelector("#plate-in .lockup");
+        const markIn = document.getElementById("mark-in-move");
+        const markStartX = (lockupIn.offsetWidth - markIn.offsetWidth) / 2;
+        const wrapMain = document.getElementById("wrap-main");
+        const wrapFriend = document.getElementById("wrap-friend");
+        const stage = wrapMain.parentElement;
+        const mainCentreX = wrapMain.offsetLeft + wrapMain.offsetWidth / 2;
+        const mainSoloX = stage.offsetWidth / 2 - mainCentreX;
+        const onDiscord = document.getElementById("ondiscord");
+        onDiscord.style.top = stage.offsetTop + wrapMain.offsetTop - 34 - onDiscord.offsetHeight + "px";
+        const fCard = document.getElementById("f-card");
+        const fCut = fCard.offsetHeight - document.getElementById("f-act").offsetTop;
+        const fRadius = 1.2 * 21.12; // .card border-radius 1.2em at the friend card's 21.12px
+        const fClosed = "inset(0px 0px " + fCut + "px 0px round " + fRadius + "px)";
+        const fOpen = "inset(0px 0px 0px 0px round " + fRadius + "px)";
+
+        // The clock: one linear proxy over the whole film.
+        const clock = { t: 0 };
+        tl.to(clock, { t: 22, duration: 22, ease: "none", onUpdate: () => paintClock(clock.t) }, 0);
+
+        // ---- Initial poses (t = 0) ----
+        const panelShut = "polygon(0% 0%, 0% 0%, -30% 100%, 0% 100%)";
+        const panelOpen = "polygon(0% 0%, 130% 0%, 100% 100%, 0% 100%)";
+        tl.set("#panel", { clipPath: panelShut }, 0);
+        tl.set("#grooves", { x: -160, y: -120, opacity: 0 }, 0);
+        tl.set(".groove path", { strokeDasharray: "1 1", strokeDashoffset: 1 }, 0);
+        tl.set("#plate-in", { opacity: 0, y: 28 }, 0);
+        tl.set("#mark-in-move", { x: markStartX, scale: 1.06 }, 0);
+        tl.set("#name-in", { opacity: 0, x: -36, clipPath: "inset(0% 100% 0% 0%)" }, 0);
+        tl.set(["#record-in", "#record-out"], { rotation: -150, svgOrigin: "488.7 488.7" }, 0);
+        tl.set(".cap span", { opacity: 0 }, 0);
+        tl.set("#wrap-main", { x: mainSoloX, y: 90, opacity: 0 }, 0);
+        tl.set("#ondiscord", { y: 40, opacity: 0 }, 0);
+        tl.set("#wrap-friend", { x: 160, opacity: 0 }, 0);
+        tl.set("#f-card", { clipPath: fClosed }, 0);
+        tl.set("#f-act", { opacity: 0, y: 16 }, 0);
+        tl.set(".m-b, .m-pb, .cover-b", { opacity: 0 }, 0);
+        tl.set("#pointer", { x: 700, y: -420, opacity: 0 }, 0);
+        tl.set("#ring", { scale: 0.12, opacity: 0 }, 0);
+        tl.set("#m-join", { scale: 1, backgroundColor: "#5865F2" }, 0);
+        tl.set("#plate-out", { opacity: 0, y: 28 }, 0);
+        tl.set(["#free", "#works", "#cta"], { opacity: 0, y: 14 }, 0);
+        tl.set("#fine", { opacity: 0 }, 0);
+
+        // ---- Scene 1 (0 to 2.5): panel, grooves, lockup ----
+        tl.to("#panel", { clipPath: panelOpen, duration: 0.7 }, 0.15);
+        tl.to("#grooves", { x: 0, y: 0, duration: 0.7 }, 0.25);
+        tl.to("#grooves", { opacity: 1, duration: 0.25, ease: "none" }, 0.25);
+        gsap.utils.toArray(".groove").forEach((g, i) => {
+          tl.to(g.querySelectorAll("path"), { strokeDashoffset: 0, duration: 0.7 }, 0.25 + i * 0.08);
+        });
+        tl.to("#plate-in", { opacity: 1, y: 0, duration: 0.6 }, 0.6);
+        tl.to("#mark-in-move", { scale: 1, duration: 0.6 }, 0.6);
+        tl.to("#mark-in-move", { x: 0, duration: 0.6 }, 0.95);
+        tl.to("#name-in", { opacity: 1, x: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 0.6 }, 1.0);
+        tl.to("#record-in", { rotation: 0, duration: 1.4 }, 0.6);
+        tl.to("#plate-in", { opacity: 0, y: -24, duration: 0.45 }, 2.4);
+
+        // ---- Scene 2 (2.5 to 8.5): the profile ----
+        tl.to("#wrap-main", { y: 0, duration: 0.65 }, 2.55);
+        tl.to("#wrap-main", { opacity: 1, duration: 0.45, ease: "none" }, 2.55);
+        tl.to("#ondiscord", { y: 0, duration: 0.65 }, 2.6);
+        tl.to("#ondiscord", { opacity: 1, duration: 0.45, ease: "none" }, 2.6);
+
+        // ---- Scene 3 (8.5 to 12.5): the song changes ----
+        tl.to(".m-a, .m-pa, #m-el, #m-tot", { opacity: 0, duration: 0.35, ease: "power1.in" }, 8.5);
+        tl.to(".cover-b", { opacity: 1, duration: 0.6, ease: "none" }, 8.6);
+        tl.to(".m-b, .m-pb, #m-el, #m-tot", { opacity: 1, duration: 0.4, ease: "power1.out" }, SWAP);
+
+        // ---- Scene 4 (12.5 to 18.5): Listen Along ----
+        tl.to("#wrap-main", { x: 0, duration: 0.7 }, 12.6);
+        tl.to("#wrap-friend", { x: 0, duration: 0.65 }, 12.85);
+        tl.to("#wrap-friend", { opacity: 1, duration: 0.45, ease: "none" }, 12.85);
+        tl.to("#pointer", { opacity: 1, duration: 0.25, ease: "none" }, 13.7);
+        tl.to("#pointer", { x: 0, y: 0, duration: 0.7 }, 13.85);
+        tl.to("#m-join", { scale: 0.96, backgroundColor: "#4752C4", duration: 0.12, ease: "power2.out" }, 14.6);
+        tl.to("#pointer", { scale: 0.9, duration: 0.12, ease: "power2.out", transformOrigin: "0% 0%" }, 14.6);
+        tl.to("#m-join", { scale: 1, backgroundColor: "#5865F2", duration: 0.4 }, 14.72);
+        tl.to("#pointer", { scale: 1, duration: 0.4 }, 14.72);
+        tl.set("#ring", { opacity: 0.9 }, 14.62);
+        tl.to("#ring", { scale: 1, duration: 0.7 }, 14.62);
+        tl.to("#ring", { opacity: 0, duration: 0.7, ease: "power1.out" }, 14.62);
+        tl.to("#f-card", { clipPath: fOpen, duration: 0.65 }, 15.05);
+        tl.to("#f-act", { opacity: 1, y: 0, duration: 0.55 }, 15.25);
+        tl.to("#pointer", { opacity: 0, duration: 0.4, ease: "none" }, 15.9);
+
+        // ---- Scene 5 (18.5 to 22): close and loop ----
+        tl.to(["#wrap-main", "#wrap-friend", "#ondiscord"], { opacity: 0, y: 24, duration: 0.45 }, 18.45);
+        tl.to("#plate-out", { opacity: 1, y: 0, duration: 0.6 }, 18.75);
+        tl.to("#record-out", { rotation: 0, duration: 1.4 }, 18.75);
+        tl.to("#free", { opacity: 1, y: 0, duration: 0.5 }, 18.9);
+        tl.to("#works", { opacity: 1, y: 0, duration: 0.5 }, 18.95);
+        tl.to("#cta", { opacity: 1, y: 0, duration: 0.5 }, 19.0);
+        tl.to("#fine", { opacity: 1, duration: 0.5, ease: "none" }, 19.0);
+        tl.to("#fine", { opacity: 0, duration: 0.4, ease: "none" }, 21.05);
+        tl.to("#plate-out", { opacity: 0, y: -24, duration: 0.4 }, 21.05);
+        gsap.utils.toArray(".groove").reverse().forEach((g, i) => {
+          tl.to(g.querySelectorAll("path"), { strokeDashoffset: 1, duration: 0.6, ease: "power2.in" }, 21.05 + i * 0.06);
+        });
+        tl.to("#grooves", { x: -160, y: -120, duration: 0.65, ease: "power2.in" }, 21.05);
+        tl.to("#grooves", { opacity: 0, duration: 0.2, ease: "none" }, 21.55);
+        tl.to("#panel", { clipPath: panelShut, duration: 0.65, ease: "power2.in" }, 21.2);
+
+        // ---- Captions ----
+        const caps = [
+          ["#cap1 span", 0.7, 3.6],
+          ["#cap2 span", 4.0, 8.4],
+          ["#cap3 span", 8.9, 12.4],
+          ["#cap4 span", 12.8, 18.3],
+        ];
+        caps.forEach(([sel, tin, tout]) => {
+          tl.to(sel, { opacity: 1, duration: 0.4, ease: "none" }, tin);
+          tl.to(sel, { opacity: 0, duration: 0.4, ease: "none" }, tout);
+        });
+
+        paintClock(0);
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+        if (window.__hfForceTimelineRebind) window.__hfForceTimelineRebind();
+      };
+
+      // Build once the fonts and the local images are ready, so the measured
+      // layout constants are final.
+      const imagesReady = Promise.all(Array.from(document.images, (img) => img.decode().catch(() => {})));
+      Promise.all([
+        document.fonts.load('600 100px "Geist"'),
+        document.fonts.load('500 44px "Geist"'),
+        document.fonts.load('400 20px "Geist"'),
+        document.fonts.load('400 19px "Geist Mono"'),
+        imagesReady,
+      ]).then(build, build);
+    </script>
+  </body>
+</html>

@@ -1,13 +1,16 @@
 ---
 /**
- * The "Now Playing" presence preview. The first chart track is painted at build
- * time so it renders instantly (and without JS); Hero.astro embeds the full
- * chart set and rotates the card visually — no audio, exactly like the mockup.
+ * Mock of the Discord card EternalRichPresence 2.0 produces: activity type
+ * Listening with status_display_type DETAILS, so Discord reads "Listening to
+ * <title>"; details is the title, state is "by <artist>", a real progress bar
+ * from the start/end timestamps, and the Join button Discord renders for the
+ * party and join secret. The app sends no custom buttons.
  *
- * The whole card is exposed to assistive tech as a single labelled image so the
- * rotating text doesn't spam screen readers.
+ * One chart track, painted at build time; it doesn't change while the page
+ * is open. The card is one labelled image for assistive tech.
  */
 import type { Track } from '../lib/apple';
+import StatusDot from './StatusDot.astro';
 
 interface Props {
   first: Track;
@@ -18,23 +21,23 @@ const { first } = Astro.props;
 <div
   class="presence"
   role="img"
-  aria-label="Preview of a Discord Now Playing card showing live Apple Music chart art"
+  aria-label="Illustration of the Discord card the app shows: Listening to a song, with its cover, artist, a progress bar and a Join button"
 >
-  <div class="presence-head"><span class="live"></span> Listening to Apple Music</div>
-  <div class="np" id="np">
-    <div class="cover" id="cover" style={`background-image:url("${first.art}")`}></div>
+  <div class="presence-head">
+    <span class="live"></span>
+    <span>Listening to <b>{first.name}</b></span>
+  </div>
+  <div class="np">
+    <div class="cover" style={`background-image:url("${first.art}")`}></div>
     <div class="np-meta">
-      <div class="np-title" id="title">{first.name}</div>
-      <div class="np-artist" id="artist">{first.artist}</div>
+      <div class="np-title">{first.name}</div>
+      <div class="np-artist">by {first.artist}</div>
     </div>
   </div>
   <div class="bar">
-    <div class="bar-track"><div class="bar-fill" id="barfill"></div></div>
+    <div class="bar-track"><div class="bar-fill"></div></div>
     <div class="bar-times"><span>1:24</span><span>3:47</span></div>
   </div>
-  <div class="np-btns">
-    <span class="btn">Listen on Spotify</span>
-    <span class="btn btn-primary">Listen Along</span>
-  </div>
-  <p class="src-note">Live preview · today's Apple Music chart</p>
+  <span class="btn btn-discord btn-block">Join</span>
+  <StatusDot />
 </div>

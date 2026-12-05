@@ -1,0 +1,70 @@
+---
+/**
+ * "See it on Discord." Short product video under the hero panel. Rendered
+ * only when public/media/showcase.mp4 exists at build time, so the site is
+ * complete without it. It has native controls, so it can always be started
+ * and stopped. It plays muted and looped by itself only while motion is
+ * allowed, and pauses if reduced motion is switched on while the page is
+ * open. Without JS it waits for the play button.
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+const hasVideo = existsSync(join(process.cwd(), 'public', 'media', 'showcase.mp4'));
+---
+
+{
+  hasVideo && (
+    <section class="showcase" aria-labelledby="showcase-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="showcase-title">See it on Discord.</h2>
+        </div>
+        <video
+          class="showcase-video"
+          src="/media/showcase.mp4"
+          poster="/media/showcase-poster.png"
+          controls
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          aria-label="A short video of EternalRichPresence showing a song on a Discord profile"
+        />
+      </div>
+    </section>
+  )
+}
+
+<script>
+  const video = document.querySelector<HTMLVideoElement>('.showcase-video');
+  if (video) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // Only the page's own pause/play is automatic. Once the person presses
+    // play or pause, their choice wins, unless reduced motion is turned on.
+    let auto = true;
+    // Set while the page itself starts or stops the video; the matching
+    // play/pause event (which fires later) clears it.
+    let ours = false;
+    const set = (play: boolean) => {
+      ours = true;
+      if (play) video.play().catch(() => (ours = false));
+      else video.pause();
+    };
+    const onEvent = () => {
+      if (ours) ours = false;
+      else auto = false;
+    };
+    video.addEventListener('play', onEvent);
+    video.addEventListener('pause', onEvent);
+    const apply = () => {
+      if (reduce.matches) {
+        if (!video.paused) set(false);
+      } else if (auto && video.paused) {
+        set(true);
+      }
+    };
+    reduce.addEventListener('change', apply);
+    apply();
+  }
+</script>

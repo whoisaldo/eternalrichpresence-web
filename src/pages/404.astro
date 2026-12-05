@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { ROUTES } from '../lib/site';
+---
+
+<Base title="Page not found" path="/404" description="This page doesn't exist on eternalrichpresence.dev.">
+  <Nav />
+  <main id="main">
+    <header class="page-hero">
+      <div class="wrap">
+        <span class="eyebrow">404</span>
+        <h1>Page not found.</h1>
+        <p class="lede">
+          There's nothing at this address. It may have moved, or the link has a
+          typo.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href={ROUTES.home}><Icon name="arrow-left" /> Home</a>
+          <a class="btn btn-secondary" href={ROUTES.setup}>Setup guide</a>
+          <a class="btn btn-secondary" href={ROUTES.releases}>Releases</a>
+        </div>
+      </div>
+    </header>
+  </main>
+  <Footer />
+</Base>

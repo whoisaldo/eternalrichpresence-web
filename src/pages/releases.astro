@@ -4,91 +4,146 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
 import { LINKS, ROUTES } from '../lib/site';
-import { getReleases, formatSize } from '../lib/github';
+import { getReleases, formatSize, historyFile } from '../lib/github';
+import { setupSteps } from '../lib/setup-steps';
 
 const data = await getReleases();
-const releasesPage = `${LINKS.github}/releases`;
+
 const description =
-  'Every build of EternalRichPresence, newest first — version, release notes, download, and SHA-256, pulled live from GitHub Releases.';
+  'Every version of EternalRichPresence, newest first, with its notes and download.';
 ---
 
 <Base title="Releases" path="/releases" description={description}>
   <Nav active="releases" />
   <main id="main">
     <header class="page-hero">
-      <div class="hero-bg"><div class="red1"></div><div class="scrim2"></div></div>
-      <div class="wrap hero-in">
+      <div class="wrap">
         <a class="back-link" href={ROUTES.home}><Icon name="arrow-left" /> Back to home</a>
-        <span class="eyebrow" style="margin-top:18px;display:inline-block;">Changelog</span>
-        <h1>Releases</h1>
-        <p class="lede">
-          Every build of EternalRichPresence, newest first — read straight from
-          GitHub Releases, so this list is never out of date.
-        </p>
+        <span class="eyebrow">Releases</span>
+        <h1>Every version, newest first.</h1>
       </div>
     </header>
 
-    <section style="padding-top:32px;">
+    <section class="page-body page-section">
       <div class="wrap">
         {
-          data.available ? (
+          data.status === 'prerelease-only' && (
+            <div class="callout warn-box changelog-notice">
+              <Icon name="warn" />
+              <p>
+                Version 2.0 isn't out yet.{' '}
+                {data.releases.length === 1
+                  ? 'The version below is an early test version.'
+                  : 'The versions below are early test versions.'}{' '}
+                The <a href={ROUTES.setup}>setup guide</a> on this site is for 2.0.
+              </p>
+            </div>
+          )
+        }
+        {
+          data.releases.length ? (
             <div class="changelog">
-              {data.releases.map((r, idx) => (
-                <article class="changelog-item">
-                  <div class="rel-top">
-                    <div class="tag-row">
-                      <span class="ver">{r.tag}</span>
-                      {idx === 0 && <span class="badge latest">Latest</span>}
-                      {r.prerelease && <span class="badge pre">Pre-release</span>}
+              {data.releases.map((r) => {
+                const isCurrent = r === data.stable && data.status === 'stable';
+                // The current release: only its exe. Older builds: exe or archive.
+                const file = historyFile(r, data);
+                // Only an exe with a published checksum can be checked; older
+                // builds' archives have none, so they get no check.
+                const exe = file !== null && file === r.download ? file : null;
+                const verifiable = exe !== null && Boolean(exe.sha256 || r.checksumsUrl);
+                const archiveSteps = setupSteps(r, data);
+                return (
+                  <article class="changelog-item" id={r.id}>
+                    <div class="rel-top">
+                      <div class="tag-row">
+                        <span class="ver">{r.tag}</span>
+                        {isCurrent && <span class="badge latest">Latest</span>}
+                        {r.prerelease && <span class="badge pre">Pre-release</span>}
+                      </div>
+                      <time class="rel-date" datetime={r.dateISO}>{r.dateLabel}</time>
                     </div>
-                    <span class="rel-date">{r.dateLabel}</span>
-                  </div>
 
-                  {r.name !== r.tag && <h2 class="cl-title">{r.name}</h2>}
+                    {r.name !== r.tag && <h2 class="cl-title">{r.name}</h2>}
 
-                  {r.bodyHtml ? (
-                    <div class="notes" set:html={r.bodyHtml} />
-                  ) : (
-                    <p class="notes">No release notes were provided for this build.</p>
-                  )}
-
-                  <div class="cl-meta">
-                    {r.download ? (
-                      <a class="btn btn-primary cl-download" href={r.download.url}>
-                        <Icon name="download-arrow" /> Download {r.download.name}
-                        {r.download.sizeBytes ? ` · ${formatSize(r.download.sizeBytes)}` : ''}
-                      </a>
+                    {r.bodyHtml ? (
+                      isCurrent ? (
+                        <div class="notes cl-notes" set:html={r.bodyHtml} />
+                      ) : (
+                        <details class="cl-details">
+                          <summary>Release notes</summary>
+                          <div class="notes" set:html={r.bodyHtml} />
+                        </details>
+                      )
                     ) : (
-                      <a class="btn" href={r.htmlUrl} target="_blank" rel="noopener">
-                        <Icon name="github" /> View on GitHub
-                      </a>
+                      <p class="notes cl-notes">No release notes were published with this build.</p>
                     )}
-                    <a class="back-link" href={ROUTES.verify}>
-                      <Icon name="shield" /> How to verify
-                    </a>
-                  </div>
 
-                  {r.download?.sha256 && (
-                    <p class="checksum">SHA-256 · {r.download.sha256}</p>
-                  )}
-                </article>
-              ))}
+                    <div class="cl-meta">
+                      {file ? (
+                        <a class={`btn btn-sm ${isCurrent ? 'btn-primary' : 'btn-secondary'}`} href={file.url}>
+                          <Icon name="download-arrow" /> Download {file.name}
+                          {file.sizeBytes ? ` · ${formatSize(file.sizeBytes)}` : ''}
+                        </a>
+                      ) : null}
+                      <a class="back-link" href={r.htmlUrl} target="_blank" rel="noopener">
+                        <Icon name="github" /> On GitHub
+                      </a>
+                    </div>
+
+                    {r === data.stable && data.status === 'no-download' && (
+                      <p class="notes cl-notes">The download for this version isn't ready yet. Check back soon.</p>
+                    )}
+
+                    {archiveSteps && (
+                      <div class="archive-steps">
+                        <p><strong>How to set up this early test version</strong></p>
+                        <ol>
+                          {archiveSteps.map((step) => <li set:html={step} />)}
+                        </ol>
+                        <p>The setup guide on this site is for 2.0 and doesn't apply to this version.</p>
+                      </div>
+                    )}
+
+                    {verifiable && exe && (
+                      <details class="cl-dev">
+                        <summary>For developers</summary>
+                        <p>To check this {exe.name}, run this in PowerShell in the folder you saved it to:</p>
+                        <pre class="cmd">{`Get-FileHash .\\${exe.name} -Algorithm SHA256`}</pre>
+                        {exe.sha256 ? (
+                          <>
+                            <p>For {r.tag}, it should print:</p>
+                            <p class="checksum">{exe.sha256}</p>
+                          </>
+                        ) : (
+                          <p>Compare the result with this release's {r.checksumsName}.</p>
+                        )}
+                        {r.checksumsUrl && (
+                          <p>
+                            <a href={r.checksumsUrl}>{r.checksumsName} for {r.tag}</a>
+                          </p>
+                        )}
+                      </details>
+                    )}
+                  </article>
+                );
+              })}
             </div>
           ) : (
             <div class="changelog">
               <article class="changelog-item">
                 <div class="rel-top">
-                  <div class="tag-row"><span class="ver">Coming soon</span></div>
-                  <span class="rel-date">no public build yet</span>
+                  <div class="tag-row">
+                    <span class="ver">{data.status === 'error' ? "Couldn't check" : 'Not released yet'}</span>
+                  </div>
                 </div>
-                <p class="notes" style="margin-top:14px;">
-                  No releases have been published yet. When the first build is
-                  tagged on GitHub, it will appear here automatically — version,
-                  notes, download, and checksum, with no manual updates.
+                <p class="notes cl-notes">
+                  {data.status === 'error'
+                    ? "Couldn't check the newest version when this page was made, so the list is empty here."
+                    : 'No release has been published yet. When one is, the next build of this site lists it here with its notes.'}
                 </p>
                 <div class="cl-meta">
-                  <a class="btn" href={releasesPage} target="_blank" rel="noopener">
-                    <Icon name="github" /> Watch releases on GitHub
+                  <a class="btn btn-secondary btn-sm" href={LINKS.githubReleases} target="_blank" rel="noopener">
+                    <Icon name="github" /> {data.status === 'error' ? 'Check releases on GitHub' : 'Releases on GitHub'}
                   </a>
                 </div>
               </article>

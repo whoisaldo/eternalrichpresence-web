@@ -1,0 +1,19 @@
+---
+/**
+ * The logo's blurple status dot with two eyes, in its black cut-out ring.
+ * Geometry copied from brand/logo.svg (ring r 112.5, dot r 90, eyes at
+ * ±32.4, +3.6 with rx 15.3, ry 19.1), recentred on the dot.
+ * The site uses it at most three times. Decorative.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<svg class:list={['status-dot', className]} viewBox="-112.5 -112.5 225 225" aria-hidden="true">
+  <circle r="112.5" fill="#0C0C0C" />
+  <circle r="90" fill="#5865F2" />
+  <ellipse cx="-32.4" cy="3.6" rx="15.3" ry="19.1" fill="#FFFFFF" />
+  <ellipse cx="32.4" cy="3.6" rx="15.3" ry="19.1" fill="#FFFFFF" />
+</svg>

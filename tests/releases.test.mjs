@@ -208,3 +208,11 @@ test("today's beta, not flagged pre-release on GitHub, is still only an early te
   assert.equal(fileKind(historyFile(beta, d)), 'archive');
   assert.ok(setupSteps(beta, d), '/download and /setup link to its steps');
 });
+
+test("the beta's steps say it only sees iTunes when iTunes is installed", async () => {
+  const d = await load('beta-only');
+  const text = setupSteps(d.releases[0], d).join(' ');
+  assert.match(text, /If iTunes is on this PC, play it in iTunes/);
+  assert.match(text, /only sees what iTunes plays/);
+  assert.doesNotMatch(text, /Apple Music or iTunes/, 'the beta never checks both');
+});

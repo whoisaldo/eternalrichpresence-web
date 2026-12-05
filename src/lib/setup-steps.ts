@@ -15,15 +15,17 @@ import type { Release, ReleaseAsset, ReleasesData } from './github.ts';
 const ARCHIVE_STEPS: Record<string, string[]> = {
   // Checked against the v1.0.0-beta source: on first run it writes config.py
   // with CLIENT_ID = "YOUR_DISCORD_CLIENT_ID", shows a message and quits; it
-  // reads iTunes or the Apple Music app and needs the Discord desktop app.
+  // needs the Discord desktop app. It starts iTunes through COM Dispatch, which
+  // launches iTunes whenever it is installed, and from then on reads only
+  // iTunes; without iTunes it reads the Apple Music app (Windows media info).
   'EternalRichPresence.v1.0.0.beta.rar': [
     'Windows 10 needs an app such as <a href="https://www.7-zip.org/" target="_blank" rel="noopener">7-Zip</a> (free) to open a .rar file. Recent versions of Windows 11 can open it themselves.',
     'Unpack it into a folder of its own. You get two files, <b>EternalRichPresence.exe</b> and <b>Apple_Music_Icon.png</b>. Keep them together.',
-    'Run EternalRichPresence.exe. The first time, it shows a message, makes a file called <b>config.py</b> next to itself, and closes.',
+    'Run EternalRichPresence.exe. The first time, it shows a message, makes a file called <b>config.py</b> next to itself, and closes. If iTunes is on this PC, it opens iTunes too.',
     'This version needs a Discord application of your own. In the <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Discord Developer Portal</a>, click <b>New Application</b>, give it any name and create it. Discord shows that name on your profile.',
     'On the application&#39;s <b>General Information</b> page, copy the <b>Application ID</b>.',
     'Open config.py in Notepad. In the line <span class="inline-code">CLIENT_ID = &quot;YOUR_DISCORD_CLIENT_ID&quot;</span>, replace YOUR_DISCORD_CLIENT_ID with the Application ID, keeping the quotes around it. Save the file.',
-    'Open the Discord app on this PC (not Discord in a web browser), then play a song in Apple Music or iTunes.',
+    'Open the Discord app on this PC (not Discord in a web browser). Then play a song. If iTunes is on this PC, play it in iTunes: this version opens iTunes and then only sees what iTunes plays, even if you use the Apple Music app. If iTunes isn&#39;t on this PC, play it in the Apple Music app.',
     'Run EternalRichPresence.exe again. Its icon appears by the clock, and within a few seconds your Discord profile shows the song and the artist.',
   ],
 };

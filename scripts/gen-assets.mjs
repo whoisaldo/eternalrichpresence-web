@@ -15,7 +15,7 @@
  *   public/og.png                1200x630 Open Graph / Twitter card
  *
  * To change the logo, replace the two files in brand/ and run
- * `npm run gen:assets`. Static brand fonts for og.png (OFL, via Fontsource)
+ * `npm run gen:assets`. Static Geist fonts for og.png (OFL, via Fontsource)
  * are fetched into scripts/fonts/ on first run; resvg can't pick a weight from
  * a variable font.
  */
@@ -34,12 +34,12 @@ const LOGO_SMALL = join(BRAND, 'logo-small.svg');
 
 const FONTS = [
   {
-    file: 'SpaceGrotesk-600.ttf',
-    url: 'https://cdn.jsdelivr.net/fontsource/fonts/space-grotesk@5.2.10/latin-600-normal.ttf',
+    file: 'Geist-600.ttf',
+    url: 'https://cdn.jsdelivr.net/fontsource/fonts/geist@5.3.0/latin-600-normal.ttf',
   },
   {
-    file: 'Inter-400.ttf',
-    url: 'https://cdn.jsdelivr.net/fontsource/fonts/inter@5.2.8/latin-400-normal.ttf',
+    file: 'Geist-400.ttf',
+    url: 'https://cdn.jsdelivr.net/fontsource/fonts/geist@5.3.0/latin-400-normal.ttf',
   },
 ];
 
@@ -64,7 +64,7 @@ async function ensureFonts() {
 const C = {
   bg: '#0C0C0C',
   cream: '#FFF3DD',
-  secondary: '#A9A08E',
+  muted: '#A1A1AA',
 };
 
 /** Read a logo source and check it is a square SVG. */
@@ -91,15 +91,15 @@ function ogSvg(logo) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="${C.bg}"/>
   ${mark(logo, 96, 155, 320)}
-  <text x="472" y="298" font-family="Space Grotesk SemiBold" font-size="58" letter-spacing="-1" fill="${C.cream}">EternalRichPresence</text>
-  <text x="474" y="356" font-family="Inter" font-weight="400" font-size="29" fill="${C.secondary}">What you're listening to, live on Discord.</text>
+  <text x="472" y="298" font-family="Geist" font-weight="600" font-size="60" letter-spacing="-2" fill="${C.cream}">EternalRichPresence</text>
+  <text x="474" y="356" font-family="Geist" font-size="29" fill="${C.muted}">What you're listening to, live on Discord.</text>
 </svg>`;
 }
 
 function render(svg, width, fontFiles = []) {
   const r = new Resvg(svg, {
     fitTo: { mode: 'width', value: width },
-    font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'Inter' },
+    font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'Geist' },
     background: 'rgba(0,0,0,0)',
   });
   return r.render().asPng();

@@ -135,8 +135,6 @@ nav { position: sticky; top: 0; z-index: 50; height: var(--nav-h); background: r
 .presence-head b { color: var(--text); font-weight: 600; }
 .live { width: 8px; height: 8px; border-radius: 50%; background: var(--red); flex: none; animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
-.np-wrap { transition: opacity 0.42s ease; }
-.np-wrap.fading { opacity: 0; }
 .np { display: flex; gap: 16px; }
 .cover { width: 92px; height: 92px; border-radius: var(--r-md); flex: none; background-size: cover; background-position: center; background-color: var(--raised); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
 .np-meta { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
@@ -148,6 +146,18 @@ nav { position: sticky; top: 0; z-index: 50; height: var(--nav-h); background: r
 @keyframes seek { from { width: 8%; } to { width: 96%; } }
 .bar-times { display: flex; justify-content: space-between; font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--muted); margin-top: 6px; }
 .presence .btn { margin-top: 16px; height: 40px; }
+
+/* Pause for the hero's moving parts: a visually hidden checkbox and its round label. */
+.motion-toggle { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; margin: 0; opacity: 0; }
+.motion-btn { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); border: 1.5px solid rgba(12, 12, 12, 0.55); cursor: pointer; transition: background-color 0.15s var(--ease); }
+.motion-btn:hover { background: rgba(12, 12, 12, 0.08); }
+.motion-btn svg { width: 14px; height: 14px; fill: currentColor; }
+.motion-btn .i-play { display: none; }
+.motion-toggle:checked + .motion-btn .i-pause { display: none; }
+.motion-toggle:checked + .motion-btn .i-play { display: block; }
+.motion-toggle:focus-visible + .motion-btn { outline: 2px solid var(--ink); outline-offset: 3px; }
+.hero-panel:has(.motion-toggle:checked) .bar-fill, .hero-panel:has(.motion-toggle:checked) .live { animation-play-state: paused; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 /* The logo's two-eyed status dot, centred on a corner, in its black cut-out ring. */
 .status-dot { position: absolute; width: 64px; height: 64px; right: -32px; bottom: -32px; }
@@ -413,7 +423,7 @@ main > .page-hero:last-child { padding-bottom: clamp(80px, 9vw, 128px); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .bar-fill, .live { animation: none !important; }
-  .np-wrap { transition: none !important; }
+  .motion-toggle, .motion-btn { display: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   nav { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }

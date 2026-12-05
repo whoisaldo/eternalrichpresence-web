@@ -13,9 +13,6 @@ const { tracks } = Astro.props;
 const first = tracks[0];
 const stars = await getRepoStars();
 
-// Embed the build-time chart set for the client to cycle. Escape "<" so a track
-// name can never break out of the <script> tag.
-const trackJson = JSON.stringify(tracks).replace(/</g, '\\u003c');
 
 // The three groove arcs of brand/logo.svg, verbatim: path, black outline
 // width, green width. They are drawn in the logo's 1024 coordinate space and
@@ -75,55 +72,15 @@ const grooveTransform = `translate(${(290 - 488.7 * S).toFixed(1)} ${(470 - 488.
       <div class="panel-stage">
         <PresenceCard first={first} />
       </div>
+      {/* Pauses the progress bar and the live dot. A real checkbox, so it
+          works from the keyboard and without JavaScript. */}
+      <input class="motion-toggle" type="checkbox" id="hero-motion" />
+      <label class="motion-btn" for="hero-motion">
+        <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="3" height="10" rx="1" /><rect x="9" y="3" width="3" height="10" rx="1" /></svg>
+        <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.4-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5Z" /></svg>
+        <span class="sr-only">Pause the animation</span>
+      </label>
     </div>
   </div>
 
-  <script type="application/json" id="erp-tracks" set:html={trackJson} />
-  <script>
-    // Cycle the embedded Apple Music chart set. Visual only: no audio, no fetch.
-    const dataEl = document.getElementById('erp-tracks');
-    let tracks: { name: string; artist: string; art: string }[] = [];
-    try {
-      tracks = JSON.parse(dataEl?.textContent || '[]');
-    } catch {
-      tracks = [];
-    }
-
-    if (Array.isArray(tracks) && tracks.length > 1) {
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const np = document.getElementById('np');
-      const cover = document.getElementById('cover');
-      const titleEl = document.getElementById('title');
-      const headTitle = document.getElementById('head-title');
-      const artistEl = document.getElementById('artist');
-      const bar = document.getElementById('barfill');
-      let i = 0;
-
-      const paint = (t: { name: string; artist: string; art: string }) => {
-        if (cover) cover.style.backgroundImage = `url("${t.art}")`;
-        if (titleEl) titleEl.textContent = t.name;
-        if (headTitle) headTitle.textContent = t.name;
-        if (artistEl) artistEl.textContent = `by ${t.artist}`;
-        if (!reduce && bar) {
-          // Restart the seek animation so it re-syncs with each track change.
-          bar.style.animation = 'none';
-          void bar.offsetWidth;
-          bar.style.animation = '';
-        }
-      };
-
-      // The first track is already painted server-side; only rotate when motion
-      // is allowed.
-      if (!reduce && np) {
-        setInterval(() => {
-          np.classList.add('fading');
-          setTimeout(() => {
-            i = (i + 1) % tracks.length;
-            paint(tracks[i]);
-            np.classList.remove('fading');
-          }, 420);
-        }, 3800);
-      }
-    }
-  </script>
 </header>

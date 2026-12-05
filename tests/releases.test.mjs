@@ -92,6 +92,9 @@ for (const [name, what] of [
   ['url-other-host', 'a download on another host'],
   ['url-other-repo', 'a download from a different repository'],
   ['url-tag-mismatch', "a download whose tag isn't its release's"],
+  ['url-default-port', 'an explicit :443'],
+  ['url-empty-query', 'an empty ?'],
+  ['url-empty-fragment', 'an empty #'],
 ]) {
   test(`${what} means error, never a link`, async () => {
     const d = await load(name);
@@ -111,6 +114,23 @@ test('rendered links are the parsed, serialised URLs; drafts are skipped', async
   assert.equal(d.stable.checksumsUrl, `${base}/download/v2.0.0/SHA256SUMS.txt`);
   const rc = await load('rc-build-metadata');
   assert.equal(rc.releases[0].htmlUrl, `${base}/tag/v2.1.0-rc.1+build.42`);
+});
+
+test('two releases with exes: each keeps its own hash', async () => {
+  const d = await load('two-exes');
+  assert.equal(d.status, 'stable');
+  assert.equal(d.stable.tag, 'v2.1.0');
+  const [current, older] = d.releases;
+  assert.equal(current.download.sha256, 'cd'.repeat(32));
+  assert.equal(older.tag, 'v2.0.0');
+  assert.equal(older.download.sha256, 'ab'.repeat(32));
+  assert.equal(historyFile(older, d).sha256, 'ab'.repeat(32));
+});
+
+test('a digest that is not 64 hex digits is never shown', async () => {
+  const d = await load('bad-digest');
+  assert.equal(d.status, 'stable');
+  assert.equal(d.download.sha256, null);
 });
 
 test('a 429 from GitHub is an error, not "no releases"', async () => {

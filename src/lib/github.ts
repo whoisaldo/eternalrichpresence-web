@@ -118,9 +118,10 @@ function toAsset(chosen: GhAsset | undefined): ReleaseAsset | null {
     name: chosen.name,
     url: href(chosen.browser_download_url),
     sizeBytes: chosen.size,
+    // Only a well-formed SHA-256 (64 hex digits) is ever shown.
     sha256:
-      typeof chosen.digest === 'string' && chosen.digest.startsWith('sha256:')
-        ? chosen.digest.slice('sha256:'.length)
+      typeof chosen.digest === 'string' && /^sha256:[0-9a-f]{64}$/i.test(chosen.digest)
+        ? chosen.digest.slice('sha256:'.length).toLowerCase()
         : null,
   };
 }
@@ -200,6 +201,10 @@ const REPO_SEGMENTS = ['sidebandstudio', 'Eternal-Rich-Presence'];
  */
 function githubPath(u: unknown): string[] | null {
   if (typeof u !== 'string' || !u.startsWith('https://')) return null;
+  // The raw text must name the host exactly (no user, no port, not even
+  // :443, which the parser would quietly drop) and carry no "?" or "#",
+  // even an empty one.
+  if (u.slice('https://'.length).split('/')[0] !== 'github.com' || /[?#]/.test(u)) return null;
   let url: URL;
   try {
     url = new URL(u);

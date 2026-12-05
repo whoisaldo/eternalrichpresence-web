@@ -35,7 +35,7 @@ export const LINKS = {
   releasesApi:
     'https://api.github.com/repos/sidebandstudio/Eternal-Rich-Presence/releases',
   appleChart:
-    'https://rss.marketingtools.apple.com/api/v2/us/music/most-played/25/songs.json',
+    'https://rss.marketingtools.apple.com/api/v2/us/music/most-played/10/songs.json',
 } as const;
 
 /** Internal routes. */

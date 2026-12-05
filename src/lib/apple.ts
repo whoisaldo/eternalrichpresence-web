@@ -1,10 +1,8 @@
 /**
  * Apple Music "Most Played" chart — fetched at BUILD TIME (Astro frontmatter),
- * never client-side, so there's no CORS dependency at runtime and the page
- * ships with a real, embedded rotation set.
- *
- * The hero card's client JS only cycles this embedded set visually (no audio),
- * exactly like the mockup.
+ * never client-side, so there's no CORS dependency at runtime. The hero card
+ * shows the first track and the cover-art feature card the second; nothing
+ * changes while the page is open.
  */
 import { LINKS } from './site';
 
@@ -15,8 +13,8 @@ export interface Track {
   art: string;
 }
 
-/** How many chart entries to embed in the hero rotation. */
-const TOP_N = 12;
+/** The hero card and the cover-art card each use one track. */
+const TOP_N = 2;
 
 /** Upscale Apple's 100x100 artwork URL to a crisp 400x400. */
 function upscale(url: string): string {

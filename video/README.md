@@ -1,8 +1,8 @@
 # Showcase video
 
 The 22-second loop on the site, under the hero: the owner's Discord profile
-card showing a song from Spotify, the song changing to one from Apple Music, and
-a friend joining to listen along. It is a [HyperFrames](https://hyperframes.heygen.com) composition:
+card showing a song from Apple Music, the song changing to one from Spotify, and
+a friend clicking Join so the song starts on their own Spotify. It is a [HyperFrames](https://hyperframes.heygen.com) composition:
 one HTML file, `index.html`, animated with GSAP and rendered frame by frame in
 headless Chrome.
 

@@ -149,13 +149,14 @@ nav { position: sticky; top: 0; z-index: 50; height: var(--nav-h); background: r
 
 /* Pause for the hero's moving parts: a visually hidden checkbox and its round label. */
 .motion-toggle { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; margin: 0; opacity: 0; }
-.motion-btn { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); border: 1.5px solid rgba(12, 12, 12, 0.55); cursor: pointer; transition: background-color 0.15s var(--ease); }
-.motion-btn:hover { background: rgba(12, 12, 12, 0.08); }
+/* Opaque and ringed in cream and ink, so it reads over the cream panel and the grooves alike. */
+.motion-btn { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--text); background: var(--surface); border: 2px solid var(--cream); box-shadow: 0 0 0 1px var(--ink); cursor: pointer; transition: background-color 0.15s var(--ease); }
+.motion-btn:hover { background: var(--hover); }
 .motion-btn svg { width: 14px; height: 14px; fill: currentColor; }
 .motion-btn .i-play { display: none; }
 .motion-toggle:checked + .motion-btn .i-pause { display: none; }
 .motion-toggle:checked + .motion-btn .i-play { display: block; }
-.motion-toggle:focus-visible + .motion-btn { outline: 2px solid var(--ink); outline-offset: 3px; }
+.motion-toggle:focus-visible + .motion-btn { outline: 2px solid var(--ink); outline-offset: 4px; box-shadow: 0 0 0 1px var(--ink), 0 0 0 4px var(--cream); }
 .hero-panel:has(.motion-toggle:checked) .bar-fill, .hero-panel:has(.motion-toggle:checked) .live { animation-play-state: paused; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 

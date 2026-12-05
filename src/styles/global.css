@@ -15,7 +15,7 @@
 :root {
   --bg: #0c0406; --surface: #170a0d; --surface2: #1f0c11;
   --line: rgba(255,255,255,0.08); --line2: rgba(255,255,255,0.15);
-  --text: #f6f3f4; --muted: #c0a8ad; --faint: #8a6b72;
+  --text: #f6f3f4; --muted: #c0a8ad; --faint: #9c8087;
   --live: #4fe0a0;
   --accent: #ff6b7d; --cta: #f4f4f5; --cta-ink: #1a060a;
   --amred: #fa2d48; --ampink: #ff5e6c;

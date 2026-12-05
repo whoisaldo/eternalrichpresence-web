@@ -63,7 +63,7 @@ const C = {
   bg: '#0c0406',
   text: '#f6f3f4',
   muted: '#c0a8ad',
-  faint: '#8a6b72',
+  faint: '#9c8087',
   accent: '#ff6b7d',
   amred: '#fa2d48',
   ampink: '#ff5e6c',

@@ -264,9 +264,13 @@ const FLAGS = `EternalRichPresence [option | eternalrp:// link]
           <li>
             <strong>Listen Along.</strong> A friend who also has the app can click
             <strong>Join</strong> on your status. If they've set up Spotify in the
-            app, have Spotify Premium and have Spotify open on a device, your song
-            starts once on their Spotify, near where you were. Anyone else gets an
-            Apple Music search for the song in their browser, to play it
+            app, have Spotify Premium, Spotify is active on one of their devices
+            and Spotify finds the song, it starts once on their Spotify, near where
+            you were. If their Spotify is open but idle, the app asks them to play
+            any song in Spotify and click Join again. If Spotify's servers are
+            having trouble, it asks them to try again in a moment. In every other
+            case (no Spotify set up, no Premium, or the song isn't found) an Apple
+            Music search for the song opens in their browser, to play it
             themselves. Nothing keeps the two of you in step afterwards.
           </li>
           <li>

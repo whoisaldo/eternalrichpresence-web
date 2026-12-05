@@ -126,8 +126,7 @@ nav { position: sticky; top: 0; z-index: 50; height: var(--nav-h); background: r
 /* The signature panel: the logo's record, scaled up. */
 .hero-panel { position: relative; overflow: hidden; margin-top: clamp(32px, 4vw, 48px); height: clamp(440px, 36vw, 460px); border-radius: var(--r-lg); background: var(--cream); color: var(--ink); text-align: left; isolation: isolate; }
 .hero-panel .grooves { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-.panel-stage { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 24px 20px 52px; }
-.panel-note { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 0.8125rem; color: var(--ink); }
+.panel-stage { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 24px 20px; }
 
 /* Mock Discord presence card (dark, sits on the cream panel). */
 .presence { position: relative; width: 100%; min-width: 0; max-width: 400px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 20px; box-shadow: 0 24px 60px -24px rgba(12, 12, 12, 0.55); }
@@ -373,7 +372,7 @@ main > .page-hero:last-child { padding-bottom: clamp(80px, 9vw, 128px); }
   .hero-meta { gap: 6px 18px; }
   .guide-step { grid-template-columns: 1fr; gap: 12px; padding: 20px; }
   .hero-panel { height: 480px; }
-  .panel-stage { place-items: end center; padding-bottom: 64px; }
+  .panel-stage { place-items: end center; padding-bottom: 48px; }
   .presence { padding: 16px; }
   .cover { width: 76px; height: 76px; }
   .status-dot { width: 52px; height: 52px; right: -14px; bottom: -26px; }

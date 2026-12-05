@@ -407,7 +407,7 @@ main > .page-hero:last-child { padding-bottom: clamp(80px, 9vw, 128px); }
 
 @media (max-width: 880px) {
   .nav-link:not(.nav-keep) { display: none; }
-  .bento { grid-template-columns: 1fr; }
+  .bento { grid-template-columns: minmax(0, 1fr); }
   .bento .span-2 { grid-column: auto; }
 }
 @media (max-width: 560px) {

@@ -46,7 +46,7 @@ const SOURCE = [
               Version {version} · <time datetime={stable.dateISO}>{stable.dateMonthYear}</time>
             </span>
           ) : data.status === 'error' ? (
-            <span>Couldn't reach GitHub to check the newest version</span>
+            <span>Couldn't check the newest version</span>
           ) : (
             <span>2.0 isn't released yet</span>
           )
@@ -84,12 +84,12 @@ const SOURCE = [
             href={LINKS.githubReleases}
             target="_blank"
             rel="noopener"
-            aria-label={`Get ${SITE.name} for Windows on GitHub. This page couldn't reach GitHub to check the newest version.`}
+            aria-label={`Get ${SITE.name} for Windows on GitHub. This page couldn't check the newest version.`}
           >
             <span class="dlp-icon"><img src="/logo.svg" width="36" height="36" alt="" /></span>
             <span class="dlp-text">
               <span class="dlp-name">Download for Windows</span>
-              <span class="dlp-sub">Couldn't reach GitHub to check. Check releases on GitHub <span aria-hidden="true">↗</span></span>
+              <span class="dlp-sub">Couldn't check the newest version. Check releases on GitHub <span aria-hidden="true">↗</span></span>
             </span>
           </a>
         ) : (

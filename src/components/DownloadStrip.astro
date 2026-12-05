@@ -28,7 +28,7 @@ const stable = data.stable;
         ) : data.status === 'no-download' && stable ? (
           <p>Version {stable.tag.replace(/^v/i, '')} is out, but its download isn't ready yet.</p>
         ) : data.status === 'error' ? (
-          <p>Couldn't reach GitHub to check the newest version.</p>
+          <p>Couldn't check the newest version.</p>
         ) : (
           <p>Version 2.0 isn't out yet.</p>
         )

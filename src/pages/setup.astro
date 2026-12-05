@@ -24,7 +24,7 @@ const sourceCmdHtml = `git clone ${LINKS.github}.git\ncd Eternal-Rich-Presence\n
 ---
 
 <Base title="Setup guide" path="/setup" description={description}>
-  <Nav active="setup" downloadHref={ROUTES.releases} />
+  <Nav active="setup" />
   <main id="main">
     <header class="page-hero">
       <div class="wrap">
@@ -74,7 +74,7 @@ const sourceCmdHtml = `git clone ${LINKS.github}.git\ncd Eternal-Rich-Presence\n
               <h2>Download and run</h2>
               <p>
                 Get <span class="inline-code">EternalRichPresence.exe</span> from the
-                <a href={ROUTES.releases}>releases page</a>. Put it in a folder of
+                <a href={ROUTES.download}>download page</a>. Put it in a folder of
                 its own, because it saves its settings file,
                 <span class="inline-code">config.py</span>, next to itself. Then run
                 it. It doesn't need administrator rights.

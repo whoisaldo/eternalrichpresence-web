@@ -42,6 +42,7 @@ export const LINKS = {
 /** Internal routes. */
 export const ROUTES = {
   home: '/',
+  download: '/download',
   releases: '/releases',
   setup: '/setup',
   /** Anchor for the SmartScreen / SHA-256 verification explainer (on /setup). */

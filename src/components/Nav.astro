@@ -5,11 +5,9 @@ import { getRepoStars, starsPhrase } from '../lib/github';
 import { LINKS, ROUTES, SITE } from '../lib/site';
 
 interface Props {
-  active?: 'home' | 'releases' | 'setup';
-  /** Where the nav "Download" button points (landing scrolls to #releases). */
-  downloadHref?: string;
+  active?: 'home' | 'download' | 'releases' | 'setup';
 }
-const { active = 'home', downloadHref = ROUTES.releases } = Astro.props;
+const { active = 'home' } = Astro.props;
 const cur = (k: Props['active']) => (active === k ? 'page' : undefined);
 const stars = await getRepoStars();
 ---
@@ -32,7 +30,7 @@ const stars = await getRepoStars();
       >
         <Icon name="github" /> GitHub<StarCount stars={stars} />
       </a>
-      <a class="btn btn-primary btn-sm" href={downloadHref}>
+      <a class="btn btn-primary btn-sm" href={ROUTES.download} aria-current={cur('download')}>
         <Icon name="download-arrow" /> Download
       </a>
     </div>

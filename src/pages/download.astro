@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import ReleaseCard from '../components/ReleaseCard.astro';
+import { ROUTES } from '../lib/site';
+import { getReleases } from '../lib/github';
+
+const data = await getReleases();
+const stable = data.stable;
+const dl = stable?.download ?? null;
+const fileName = dl?.name ?? 'EternalRichPresence.exe';
+
+const description =
+  'Download EternalRichPresence for Windows 10 and 11: one portable exe from GitHub Releases, with its SHA-256 checksum and how to check it.';
+---
+
+<Base title="Download" path="/download" description={description}>
+  <Nav active="download" />
+  <main id="main">
+    <header class="page-hero">
+      <div class="wrap">
+        <a class="back-link" href={ROUTES.home}><Icon name="arrow-left" /> Back to home</a>
+        <span class="eyebrow">Download</span>
+        <h1>Download for Windows.</h1>
+        <p class="lede">
+          One portable <span class="inline-code">.exe</span> for Windows 10 or
+          later. The version, notes and file below come from GitHub Releases and
+          were read when this site was last built.
+        </p>
+      </div>
+    </header>
+
+    <section class="page-body page-section-last">
+      <div class="wrap">
+        <div class="release">
+          <ReleaseCard data={data} />
+
+          <div class="dl-side">
+            <div class="card rel-side">
+              <h2>What you need</h2>
+              <ul class="rel-list">
+                <li><Icon name="check" /> Windows 10 or later</li>
+                <li><Icon name="check" /> The Discord desktop app, running and signed in on the same PC</li>
+                <li><Icon name="check" /> Apple Music for Windows or iTunes, or Spotify</li>
+              </ul>
+            </div>
+            <div class="card rel-side">
+              <h2>What the file is</h2>
+              <p>
+                One portable <span class="inline-code">{fileName}</span>, with no
+                installer. Put it in a folder of its own, because it saves its
+                settings file, <span class="inline-code">config.py</span>, next to
+                itself. It doesn't need administrator rights.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="dl-row">
+          <div class="card rel-side">
+            <h2>Check the file</h2>
+            <div class="warn">
+              <Icon name="warn" />
+              <p>
+                Windows may warn about an unrecognized app because the build
+                isn't code-signed.{' '}
+                <a href={ROUTES.verify}>Why, and how to check the download.</a>
+              </p>
+            </div>
+            <p>In PowerShell, in the folder where you saved it, run:</p>
+            <div class="cmd">{`Get-FileHash .\\${fileName} -Algorithm SHA256`}</div>
+            {
+              dl?.sha256 ? (
+                <>
+                  <p>The hash it prints should be:</p>
+                  <p class="checksum">{dl.sha256}</p>
+                </>
+              ) : (
+                <p>
+                  Compare it with the SHA-256 listed for that file on the{' '}
+                  <a href={ROUTES.releases}>releases page</a>.
+                </p>
+              )
+            }
+          </div>
+
+          <div class="card rel-side">
+            <h2>Where the download comes from</h2>
+            <p>
+              New versions are built from the public source by GitHub Actions when
+              a version is tagged, and published on the project's GitHub Releases
+              page. This site links to those files; it doesn't host its own copies.
+            </p>
+            <ul class="rel-list">
+              <li><Icon name="check" /> Release notes come from the changelog in the repository</li>
+              <li><Icon name="check" /> Each release lists a SHA-256 checksum you can check the file against</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="more-link">
+          <a class="btn btn-secondary" href={ROUTES.releases}>
+            Older versions and full release notes <Icon name="arrow-right" />
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>

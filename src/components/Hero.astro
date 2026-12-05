@@ -1,6 +1,6 @@
 ---
 import type { Track } from '../lib/apple';
-import { LINKS, SITE } from '../lib/site';
+import { LINKS, ROUTES, SITE } from '../lib/site';
 import Icon from './Icon.astro';
 import PresenceCard from './PresenceCard.astro';
 import StarCount from './StarCount.astro';
@@ -8,10 +8,8 @@ import { getRepoStars, starsPhrase } from '../lib/github';
 
 interface Props {
   tracks: Track[];
-  /** Where the primary CTA points (landing scrolls to the release card). */
-  downloadHref?: string;
 }
-const { tracks, downloadHref = '#releases' } = Astro.props;
+const { tracks } = Astro.props;
 const first = tracks[0];
 const stars = await getRepoStars();
 
@@ -44,7 +42,7 @@ const grooveTransform = `translate(${(290 - 488.7 * S).toFixed(1)} ${(470 - 488.
       profile, from the Windows tray.
     </p>
     <div class="cta-row">
-      <a class="btn btn-primary btn-lg" href={downloadHref}>
+      <a class="btn btn-primary btn-lg" href={ROUTES.download}>
         <Icon name="download-arrow" /> Download for Windows
       </a>
       <a

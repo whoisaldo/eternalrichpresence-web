@@ -2,14 +2,14 @@
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
-import Releases from '../components/Releases.astro';
+import DownloadStrip from '../components/DownloadStrip.astro';
 import Features from '../components/Features.astro';
 import Setup from '../components/Setup.astro';
 import Contributing from '../components/Contributing.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
 import StarCount from '../components/StarCount.astro';
-import { LINKS } from '../lib/site';
+import { LINKS, ROUTES } from '../lib/site';
 import { getChartTracks } from '../lib/apple';
 import { getReleases, getRepoStars, starsPhrase } from '../lib/github';
 
@@ -18,10 +18,10 @@ const [tracks, releases, stars] = await Promise.all([getChartTracks(), getReleas
 ---
 
 <Base title="Home" path="/">
-  <Nav active="home" downloadHref="#releases" />
+  <Nav active="home" />
   <main id="main">
-    <Hero tracks={tracks} downloadHref="#releases" />
-    <Releases data={releases} />
+    <Hero tracks={tracks} />
+    <DownloadStrip data={releases} />
     <Features track={tracks[1] ?? tracks[0]} />
     <Setup />
     <Contributing />
@@ -35,7 +35,7 @@ const [tracks, releases, stars] = await Promise.all([getChartTracks(), getReleas
           quit it.
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary btn-lg" href="#releases">
+          <a class="btn btn-primary btn-lg" href={ROUTES.download}>
             <Icon name="download-arrow" /> Download for Windows
           </a>
           <a

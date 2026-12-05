@@ -8,7 +8,8 @@ runtime, deploys anywhere (target: Vercel).
 
 ## Pages
 
-- `/` — landing (hero presence card, downloads, features, setup, contributing)
+- `/` — landing (hero presence card, a one-line download status, features, setup, contributing)
+- `/download` — the download card for the current stable release, requirements and checksum check
 - `/releases` — changelog, read from GitHub Releases at build time
 - `/setup` — setup guide, privacy settings, troubleshooting, and a "why is
   Windows flagging it / verify the SHA-256" explainer
@@ -91,7 +92,7 @@ src/
     site.ts                 # canonical metadata + every external link
     apple.ts, github.ts     # build-time data
   styles/global.css         # design-reference CSS, ported verbatim (+ page CSS)
-  pages/                     # index, releases, setup, 404
+  pages/                     # index, download, releases, setup, 404
 brand/                       # logo sources (see above)
 scripts/gen-assets.mjs       # icons + og.png from brand/
 ```

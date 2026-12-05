@@ -1,0 +1,47 @@
+---
+/**
+ * Compact download line on the home page: the current version, or an honest
+ * "not released yet" / "couldn't be loaded", and a link to /download, which
+ * holds the full release card.
+ */
+import Icon from './Icon.astro';
+import { ROUTES } from '../lib/site';
+import type { ReleasesData } from '../lib/github';
+
+interface Props {
+  data: ReleasesData;
+}
+const { data } = Astro.props;
+const stable = data.stable;
+---
+
+<section id="releases" class="dl-strip-sec">
+  <div class="wrap">
+    <div class="card dl-strip">
+      {
+        stable ? (
+          <p>
+            <span class="ver">{stable.tag}</span>
+            <span>
+              Released <time datetime={stable.dateISO}>{stable.dateMonthYear}</time> ·
+              Windows 10 or later
+            </span>
+          </p>
+        ) : data.status === 'error' ? (
+          <p>
+            <span class="ver">Unavailable</span>
+            <span>Release details couldn't be loaded when this site was built.</span>
+          </p>
+        ) : (
+          <p>
+            <span class="ver">Not released yet</span>
+            <span>The first stable release isn't out yet.</span>
+          </p>
+        )
+      }
+      <a class="btn btn-secondary btn-sm" href={ROUTES.download}>
+        Go to download <Icon name="arrow-right" />
+      </a>
+    </div>
+  </div>
+</section>

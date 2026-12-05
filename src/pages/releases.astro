@@ -4,7 +4,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
 import { LINKS, ROUTES } from '../lib/site';
-import { getReleases, formatSize } from '../lib/github';
+import { getReleases, formatSize, historyFile } from '../lib/github';
 
 const data = await getReleases();
 const description =
@@ -41,8 +41,8 @@ const description =
             <div class="changelog">
               {data.releases.map((r) => {
                 const isCurrent = r === data.stable && data.status === 'stable';
-                // The app exe, or for older builds their archive.
-                const file = r.download ?? r.archive;
+                // The current release: only its exe. Older builds: exe or archive.
+                const file = historyFile(r, data);
                 return (
                   <article class="changelog-item" id={r.id}>
                     <div class="rel-top">

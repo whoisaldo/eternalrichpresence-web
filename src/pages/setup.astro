@@ -75,13 +75,18 @@ const FLAGS = `EternalRichPresence [option | eternalrp:// link]
                 ) : (
                   <>
                     Version 2.0 isn't out yet, and this guide is for 2.0.
-                    {newestPre && (
+                    {newestPre && preSteps && (
                       <>
                         {' '}The early test version works differently.{' '}
-                        <a href={`${ROUTES.releases}#${newestPre.id}`}>
-                          {preSteps ? 'How to set it up' : 'Its notes'}
-                        </a>{' '}
-                        {preSteps ? 'is' : 'are'} on the releases page.
+                        <a href={`${ROUTES.releases}#${newestPre.id}`}>How to set it up</a>{' '}
+                        is on the releases page.
+                      </>
+                    )}
+                    {newestPre && !preSteps && (
+                      <>
+                        {' '}The newest early test version and{' '}
+                        <a href={`${ROUTES.releases}#${newestPre.id}`}>its notes</a>{' '}
+                        are on the releases page.
                       </>
                     )}
                   </>

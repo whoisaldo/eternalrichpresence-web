@@ -29,9 +29,9 @@ const trackJson = JSON.stringify(tracks).replace(/</g, '\\u003c');
       <span class="eyebrow">Windows · Free · Open source</span>
       <h1>What you're listening&nbsp;to, <span class="hl">live on Discord.</span></h1>
       <p class="lede">
-        EternalRichPresence mirrors Apple Music and Spotify to your Discord
-        profile — real cover art, accurate progress, and Listen Along. A
-        lightweight tray app that stays out of your way.
+        EternalRichPresence shows the song you're playing in Apple Music or
+        Spotify on your Discord profile, with its cover art, a progress bar and
+        Listen Along. It runs from the Windows tray.
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href={downloadHref}>
@@ -45,7 +45,7 @@ const trackJson = JSON.stringify(tracks).replace(/</g, '\\u003c');
         <span class="chip"><b>Apple Music</b> + Spotify</span>
         <span class="chip">Live cover art</span>
         <span class="chip">Listen Along</span>
-        <span class="chip">Any player via SMTC</span>
+        <span class="chip">GPL-3.0</span>
       </div>
     </div>
 
@@ -56,7 +56,7 @@ const trackJson = JSON.stringify(tracks).replace(/</g, '\\u003c');
 
   <script type="application/json" id="erp-tracks" set:html={trackJson} />
   <script>
-    // Cycle the embedded Apple Music chart set — visual only, no audio, no fetch.
+    // Cycle the embedded Apple Music chart set. Visual only: no audio, no fetch.
     const dataEl = document.getElementById('erp-tracks');
     let tracks: { name: string; artist: string; art: string }[] = [];
     try {

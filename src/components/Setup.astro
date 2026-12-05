@@ -5,18 +5,18 @@ import { ROUTES } from '../lib/site';
 const STEPS = [
   {
     n: '01',
-    title: 'Create a Discord app',
-    body: "Spin up a free application in the Discord Developer Portal and copy its Client ID. We'll show you exactly where to click.",
+    title: 'Download and run',
+    body: 'Run EternalRichPresence.exe. It comes with its own Discord application, so it saves its settings and goes straight to the tray.',
   },
   {
     n: '02',
-    title: 'Paste it in setup',
-    body: "Launch the app, drop in your Client ID, and optionally connect Spotify. That's the whole configuration.",
+    title: 'Play something',
+    body: 'Start a track in Apple Music. Your Discord profile shows the cover, the title and a progress bar while the Discord app is open.',
   },
   {
     n: '03',
-    title: 'Play something',
-    body: 'Start a track in Apple Music or Spotify. Your Discord profile lights up with the cover, the title, and the progress.',
+    title: 'Add Spotify if you use it',
+    body: 'Optional. Create a Spotify developer app (Premium needed), then paste its keys in Dev > Open Setup from the tray menu.',
   },
 ];
 ---
@@ -26,7 +26,7 @@ const STEPS = [
     <div class="sec-head">
       <span class="eyebrow">Setup</span>
       <h2>Running in three steps.</h2>
-      <p>No account, no installer wizard. The first launch walks you through it.</p>
+      <p>No installer and nothing to set up for Discord.</p>
     </div>
     <div class="steps">
       {

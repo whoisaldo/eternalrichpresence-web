@@ -294,3 +294,8 @@ footer { border-top: 1px solid var(--line); padding: 40px 0; }
 .cl-details summary { cursor: pointer; font-size: 14px; color: var(--text); width: fit-content; }
 .cl-details summary:hover { color: var(--accent); }
 .cl-details .notes { margin-top: 12px; }
+
+/* Footer legal line (trademarks, license). */
+.foot-legal { flex-basis: 100%; font-size: 12.5px; line-height: 1.6; max-width: 60em; }
+.foot-legal a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.foot-links { flex-wrap: wrap; }

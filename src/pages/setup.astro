@@ -191,6 +191,22 @@ const FLAGS = `EternalRichPresence [option | eternalrp:// link]
 
     <section id="spotify" class="page-section">
       <div class="wrap">
+        {
+          data.status !== 'stable' && (
+            <div class="callout warn-box prose-callout">
+              <Icon name="warn" />
+              <p>
+                These steps are for version 2.0 and later.
+                {newestPre && preSteps && (
+                  <>
+                    {' '}The early test version has{' '}
+                    <a href={`${ROUTES.releases}#${newestPre.id}`}>its own steps on the releases page</a>.
+                  </>
+                )}
+              </p>
+            </div>
+          )
+        }
         <div class="sec-head">
           <span class="eyebrow">Spotify (optional, about five minutes)</span>
           <h2>Add Spotify.</h2>

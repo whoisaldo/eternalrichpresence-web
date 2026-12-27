@@ -29,7 +29,7 @@ export const LINKS = {
    * Community Discord invite. The old one (discord.gg/meuQXb8vZ3) has expired;
    * set a non-expiring invite here and the Discord links reappear.
    */
-  discord: null as string | null,
+  discord: 'https://discord.gg/zq3qqSdwgG' as string | null,
   spotifyDashboard: 'https://developer.spotify.com/dashboard',
   repoApi: 'https://api.github.com/repos/sidebandstudio/Eternal-Rich-Presence',
   releasesApi:
